@@ -25,6 +25,10 @@ The workflow reads the token from the `GUMROAD_ACCESS_TOKEN` repository secret.
 
 An entry that fails is moved to `failed` and skipped on later runs, so one bad record cannot block the queue. Remove it from `failed` in `upload-progress.json` to try it again.
 
+## Author
+
+[Muhammer Taşçı](https://muhammertasci11.github.io/) — software developer, mechatronics engineering student.
+
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
