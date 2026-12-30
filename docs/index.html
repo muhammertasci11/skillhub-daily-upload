@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillHub Daily Upload — a Gumroad catalog ledger on a schedule</title>
+<meta name="description" content="A Node.js uploader and a GitHub Actions schedule that list MCP skills on Gumroad ten at a time and commit progress back to the repository. 832 catalog entries: 487 uploaded, 345 failed, 0 pending.">
+<meta name="theme-color" content="#f4efe4">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://muhammertasci11.github.io/skillhub-daily-upload/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SkillHub Daily Upload">
+<meta property="og:title" content="SkillHub Daily Upload — ten skills a day, every run written down">
+<meta property="og:description" content="A Node.js uploader and a GitHub Actions schedule for a Gumroad catalog. Ledger snapshot: 832 entries, 487 uploaded, 345 failed, 0 pending.">
+<meta property="og:url" content="https://muhammertasci11.github.io/skillhub-daily-upload/">
+<meta property="og:image" content="https://muhammertasci11.github.io/skillhub-daily-upload/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkillHub Daily Upload — Ten skills a day. Every run written down. Catalog 832, uploaded 487, failed 345, pending 0.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SkillHub Daily Upload — ten skills a day, every run written down">
+<meta name="twitter:description" content="A Node.js uploader and a GitHub Actions schedule for a Gumroad catalog. 832 entries: 487 uploaded, 345 failed, 0 pending.">
+<meta name="twitter:image" content="https://muhammertasci11.github.io/skillhub-daily-upload/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "SkillHub Daily Upload",
+  "description": "A Node.js script and a scheduled GitHub Actions workflow that list MCP skills on Gumroad ten at a time and commit the progress ledger back to the repository.",
+  "url": "https://muhammertasci11.github.io/skillhub-daily-upload/",
+  "codeRepository": "https://github.com/muhammertasci11/skillhub-daily-upload",
+  "programmingLanguage": "JavaScript",
+  "runtimePlatform": "Node.js 18 or newer",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "Muhammer Taşçı",
+    "url": "https://muhammertasci11.github.io/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "GitHub Actions",
+    "applicationCategory": "DeveloperApplication"
+  }
+}
+</script>
+<style>
+:root {
+  --paper: #f4efe4;
+  --paper-2: #fbf8f1;
+  --paper-3: #ede6d8;
+  --ink: #1b1a17;
+  --ink-2: #3d3932;
+  --muted: #655f54;
+  --faint: #7c7466;
+  --rule: #d8cfbf;
+  --rule-soft: #e7e0d3;
+  --rule-strong: #b8ac99;
+  --line-strong: #1b1a17;
+  --accent: #99331f;
+  --accent-bright: #b8432b;
+  --stat-u: #1b6a61;
+  --stat-f: #b8432b;
+  --stat-p: #8a681f;
+  --teal-ink: #15564f;
+  --gold-ink: #765713;
+  --term: #141312;
+  --term-bar: #1c1a18;
+  --term-line: #2e2a26;
+  --term-text: #f4efe4;
+  --term-muted: #aaa294;
+  --term-warm: #e0b45c;
+  --term-mint: #7fc8b8;
+  --header-bg: rgba(244, 239, 228, 0.93);
+  --shadow-ink: #1b1a17;
+  --shadow-soft: rgba(27, 26, 23, 0.16);
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --max: 1160px;
+  --gutter: 28px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161411;
+    --paper-2: #1d1a16;
+    --paper-3: #25211c;
+    --ink: #f1e9da;
+    --ink-2: #d6cbb9;
+    --muted: #aca190;
+    --faint: #938979;
+    --rule: #3a342c;
+    --rule-soft: #2b2620;
+    --rule-strong: #52493c;
+    --line-strong: #6a5e4e;
+    --accent: #f08a6d;
+    --accent-bright: #e07153;
+    --stat-u: #62bbad;
+    --stat-f: #e07153;
+    --stat-p: #d9ad5c;
+    --teal-ink: #8ad3c7;
+    --gold-ink: #e5bd72;
+    --header-bg: rgba(22, 20, 17, 0.93);
+    --shadow-ink: #000000;
+    --shadow-soft: rgba(0, 0, 0, 0.5);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+body.lb-open { overflow: hidden; }
+
+img { max-width: 100%; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent-bright); }
+
+:focus-visible {
+  outline: 3px solid var(--accent-bright);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection { background: var(--accent-bright); color: #fffaf2; }
+
+code, pre, kbd { font-family: var(--font-mono); }
+code { font-size: 0.9em; }
+p code, li code, td code { background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; padding: 0.08em 0.36em; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: fixed;
+  top: -80px; left: 16px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 18px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: top 160ms var(--ease);
+}
+.skip:focus { top: 14px; color: var(--paper); }
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+[id] { scroll-margin-top: 86px; }
+
+.topline {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.topline-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.topline a { color: var(--paper); text-decoration: none; border-bottom: 1px solid currentColor; }
+.topline a:hover { color: #ffd9a0; }
+.topline-right { opacity: 0.86; }
+
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.head-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px 26px;
+  min-height: 68px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--ink);
+  margin-right: auto;
+}
+.brand img { width: 36px; height: 36px; border-radius: 9px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-text strong { font-family: var(--font-serif); font-size: 1.16rem; letter-spacing: -0.01em; }
+.brand-text span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.nav { display: flex; align-items: center; gap: 4px 20px; flex-wrap: wrap; }
+.nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.nav a:hover { color: var(--ink); border-bottom-color: var(--accent-bright); }
+.head-actions { display: flex; align-items: center; gap: 10px; }
+.lang {
+  min-width: 44px; min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background 150ms var(--ease);
+}
+.lang:hover { border-color: var(--ink); background: var(--paper-2); }
+.head-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 150ms var(--ease), color 150ms var(--ease);
+}
+.head-gh:hover { background: var(--ink); color: var(--paper); }
+.head-gh svg { width: 14px; height: 14px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms var(--ease), background 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--rule-strong); }
+.btn-primary:hover { color: var(--paper); transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--accent-bright); }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--accent-bright); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--paper-2); color: var(--ink); }
+.btn-small { min-height: 40px; padding: 0 15px; font-size: 13px; box-shadow: 3px 3px 0 var(--rule-strong); }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.text-link:hover { color: var(--accent); }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sec-no {
+  color: var(--paper);
+  background: var(--accent-bright);
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.06em;
+  font-size: 10.5px;
+}
+.section { padding: 94px 0; }
+.section-alt { background: var(--paper-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.sec-head { max-width: 800px; margin-bottom: 42px; }
+.sec-head h2 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin: 14px 0 16px;
+  text-wrap: balance;
+}
+.sec-lede { margin: 0; font-size: 1.07rem; color: var(--ink-2); max-width: 64ch; }
+.panel {
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 24px 26px;
+}
+.panel h3 { margin: 0 0 14px; font-size: 15px; letter-spacing: 0.01em; }
+
+.hero { position: relative; overflow: hidden; padding: 84px 0 76px; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, var(--rule) 0, var(--rule) 1px, transparent 1px, transparent 38px);
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 55%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.45) 55%, transparent 92%);
+}
+.hero .wrap { position: relative; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 56px; align-items: center; }
+.hero-copy .eyebrow { margin-bottom: 22px; }
+.eyebrow-rule { width: 34px; height: 2px; background: var(--accent-bright); display: inline-block; }
+.hero h1 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(3rem, 6.3vw, 5.25rem);
+  line-height: 0.99;
+  letter-spacing: -0.032em;
+  margin: 0 0 24px;
+  text-wrap: balance;
+}
+.hero h1 em { display: inline-block; font-style: italic; color: var(--accent); font-weight: 600; }
+.lede { margin: 0; font-size: 1.14rem; line-height: 1.62; color: var(--ink-2); max-width: 56ch; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 16px; margin-top: 30px; }
+.hero-actions .text-link { margin-left: 4px; }
+.facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin: 38px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.facts li { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); }
+.facts b { font-family: var(--font-serif); font-size: 1.32rem; color: var(--ink); letter-spacing: -0.01em; }
+
+.ledger-card {
+  position: relative;
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 30px 30px 24px;
+  box-shadow: 12px 12px 0 var(--shadow-ink);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 34px, var(--rule-soft) 34px, var(--rule-soft) 35px);
+  background-position: 0 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp { animation: stampIn 520ms 240ms var(--ease) both; }
+  @keyframes stampIn {
+    from { opacity: 0; transform: rotate(15deg) scale(1.14); }
+    to { opacity: 1; transform: rotate(6deg) scale(1); }
+  }
+}
+.stamp {
+  position: absolute;
+  top: 22px; right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px 5px;
+  border: 2px solid var(--accent-bright);
+  border-radius: 3px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  transform: rotate(6deg);
+  background: color-mix(in srgb, var(--paper-2) 82%, transparent);
+  opacity: 0.92;
+}
+.stamp strong { font-size: 14px; letter-spacing: 0.11em; }
+.lc-head { padding-right: 118px; }
+.lc-kicker { margin: 0; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink-2); word-break: break-word; }
+.lc-date { margin: 4px 0 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
+.lc-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-top: 24px; }
+.lc-total .num { font-family: var(--font-serif); font-weight: 700; font-size: clamp(4.1rem, 7.4vw, 5.7rem); line-height: 0.86; letter-spacing: -0.04em; }
+.lc-total span:last-child { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.split { display: flex; gap: 3px; height: 13px; margin: 22px 0 14px; }
+.split span { display: block; border-radius: 2px; }
+.split-u { width: 58.53%; background: var(--stat-u); }
+.split-f { width: 41.47%; background: var(--stat-f); }
+.lc-rows { margin: 0; }
+.lc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; border-top: 1px dashed var(--rule-strong); }
+.lc-row dt { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+.lc-row dd { margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: 1.38rem; line-height: 1; letter-spacing: -0.01em; }
+.lc-row dd small { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--muted); letter-spacing: 0.02em; margin-left: 4px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.lc-row.u .dot { background: var(--stat-u); }
+.lc-row.f .dot { background: var(--stat-f); }
+.lc-row.p .dot { border: 2px solid var(--stat-p); background: transparent; }
+.lc-row.u dd { color: var(--teal-ink); }
+.lc-row.f dd { color: var(--accent); }
+.lc-row.p dd { color: var(--gold-ink); }
+.lc-foot { border-top: 1px solid var(--rule-strong); margin-top: 9px; padding-top: 13px; }
+.lc-foot p { margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.lc-foot p:last-child { margin-bottom: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.01em; }
+.lc-foot code { background: transparent; border: 0; padding: 0; color: var(--ink-2); }
+
+.linkstrip { background: var(--paper-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.linkstrip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.linkcell {
+  display: block;
+  padding: 21px 26px 22px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 1px solid var(--rule);
+  transition: background 160ms var(--ease);
+}
+.linkcell:first-child { border-left: 0; padding-left: 0; }
+.linkcell:last-child { padding-right: 0; }
+a.linkcell:hover { background: var(--paper); color: var(--ink); }
+a.linkcell:hover .lc-main { color: var(--accent); }
+.lc-label { display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+.lc-main { display: block; font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--ink); word-break: break-word; }
+.lc-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.demo-sec { padding-top: 86px; }
+.demo-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.78fr); gap: 44px; align-items: start; }
+.demo-frame { margin: 0; }
+.demo-mat {
+  background: var(--term);
+  padding: 11px;
+  border-radius: 16px;
+  border: 1px solid var(--term-line);
+  box-shadow: 0 26px 46px -30px var(--shadow-soft), 0 2px 0 var(--rule-strong);
+}
+.demo-mat img { width: 100%; height: auto; border-radius: 9px; }
+.demo-frame figcaption { margin-top: 13px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; color: var(--muted); }
+.demo-notes { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--line-strong); }
+.demo-notes li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding: 18px 0 19px; border-bottom: 1px solid var(--rule); }
+.note-no {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.demo-notes h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.35; }
+.demo-notes p { margin: 0; font-size: 13.8px; color: var(--muted); line-height: 1.55; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid var(--line-strong); }
+.steps li { padding: 20px 20px 22px 0; border-right: 1px solid var(--rule); position: relative; }
+.steps li + li { padding-left: 20px; }
+.steps li:last-child { border-right: 0; padding-right: 0; }
+.steps li::before {
+  content: "";
+  position: absolute;
+  top: -7px; left: 0;
+  width: 11px; height: 11px;
+  background: var(--accent-bright);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+}
+.steps li:not(:first-child)::before { left: 20px; }
+.step-no { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+.step-time { margin: 4px 0 0; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.steps h3 { font-family: var(--font-serif); font-size: 1.22rem; line-height: 1.16; letter-spacing: -0.01em; margin: 12px 0 9px; }
+.steps p { margin: 0; font-size: 13.6px; color: var(--ink-2); line-height: 1.56; }
+.steps code { display: block; margin-top: 13px; padding-top: 10px; border-top: 1px dashed var(--rule-strong); font-size: 10.8px; color: var(--muted); background: transparent; border-radius: 0; line-height: 1.45; word-break: break-word; }
+.pipe-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 26px; margin-top: 36px; }
+.panel-kicker { display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+.trace-panel { background: var(--term); border-color: var(--term-line); color: var(--term-text); }
+.trace-panel h3 { color: var(--term-text); }
+.trace-panel .panel-kicker { color: var(--term-warm); }
+.trace {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.66;
+  color: var(--term-muted);
+  overflow-x: auto;
+  white-space: pre;
+  padding-bottom: 2px;
+}
+.trace b { color: var(--term-warm); font-weight: 600; }
+.trace i { color: var(--term-mint); font-style: normal; }
+.trace-cap { margin: 13px 0 0; padding-top: 11px; border-top: 1px solid var(--term-line); font-size: 12px; line-height: 1.5; color: var(--term-muted); }
+.guards { list-style: none; margin: 0; padding: 0; }
+.guards li { padding: 12px 0; border-top: 1px solid var(--rule); }
+.guards li:first-child { border-top: 0; padding-top: 2px; }
+.guards strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.guards span { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* Grid children must be allowed to shrink so inner scrollers do not widen the page */
+.hero-grid > *, .demo-grid > *, .pipe-grid > *, .run-grid > *, .foot-grid > * { min-width: 0; }
+.panel, .code-card, .ledger-card, .demo-mat { min-width: 0; max-width: 100%; }
+.pipe-grid, .run-grid, .demo-grid { min-width: 0; }
+pre { max-width: 100%; }
+
+/* Catalog */
+.cat-wrap { border: 1px solid var(--line-strong); border-radius: 4px; background: var(--paper-2); box-shadow: 8px 8px 0 var(--rule-strong); overflow: hidden; }
+.cat-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 20px; border-bottom: 1px solid var(--rule); background: var(--paper-3); }
+.cat-search { position: relative; flex: 1 1 260px; min-width: 0; }
+.cat-search svg { position: absolute; left: 12px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.cat-search input {
+  width: 100%; height: 42px; padding: 0 38px 0 36px;
+  border: 1px solid var(--rule-strong); border-radius: 3px;
+  background: var(--paper-2); color: var(--ink);
+  font: 14px var(--font-sans);
+}
+.cat-search input::placeholder { color: var(--muted); }
+.cat-search input:focus-visible { outline: 3px solid var(--accent-bright); outline-offset: 2px; }
+.cat-clear {
+  position: absolute; right: 4px; top: 4px; width: 34px; height: 34px;
+  border: 0; border-radius: 3px; background: transparent; color: var(--muted);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+.cat-clear:hover { background: var(--paper-3); color: var(--ink); }
+.cat-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 36px; padding: 0 11px;
+  border: 1px solid var(--rule-strong); border-radius: 3px;
+  background: transparent; color: var(--ink-2);
+  font: 600 12px var(--font-sans); cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+.filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.filter-btn .cnt { font-family: var(--font-mono); font-size: 11px; opacity: 0.8; }
+.fdot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.fdot.all { background: var(--ink-2); }
+.filter-btn[aria-pressed="true"] .fdot.all { background: var(--paper); }
+.fdot.u { background: var(--stat-u); }
+.fdot.f { background: var(--stat-f); }
+.fdot.p { border: 1.5px solid var(--stat-p); }
+.cat-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px 24px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.cat-meta strong { color: var(--ink); font-weight: 600; }
+.cat-meta code { background: transparent; border: 0; padding: 0; color: var(--ink-2); }
+.cat-cols, .cat-row { display: grid; grid-template-columns: minmax(0, 1fr) 126px; gap: 16px; align-items: center; }
+.cat-cols { padding: 9px 20px; border-bottom: 1px solid var(--rule); background: var(--paper); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+.cat-list { list-style: none; margin: 0; padding: 0; max-height: 660px; overflow-y: auto; overscroll-behavior: contain; }
+.cat-row { padding: 11px 20px; border-bottom: 1px solid var(--rule-soft); }
+.cat-row:last-child { border-bottom: 0; }
+.cat-row:hover { background: var(--paper); }
+.cat-name { min-width: 0; }
+.cat-name strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cat-name span { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
+.cat-status { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.cat-status.u { color: var(--teal-ink); }
+.cat-status.f { color: var(--accent); }
+.cat-status.p { color: var(--gold-ink); }
+.cat-row[data-status="u"] .cat-status .fdot { background: var(--stat-u); }
+.cat-row[data-status="f"] .cat-status .fdot { background: var(--stat-f); }
+.cat-row[data-status="p"] .cat-status .fdot { border: 1.5px solid var(--stat-p); }
+.cat-empty { padding: 46px 24px; text-align: center; }
+.cat-empty svg { width: 34px; height: 34px; margin: 0 auto 12px; color: var(--muted); }
+.cat-empty strong { display: block; font-family: var(--font-serif); font-size: 1.35rem; margin-bottom: 4px; }
+.cat-empty span { display: block; font-size: 13.5px; color: var(--muted); }
+.cat-empty button { margin-top: 14px; }
+.cat-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--rule); background: var(--paper); font-size: 12.5px; color: var(--muted); }
+.cat-foot p { margin: 0; max-width: 68ch; }
+.cat-foot strong { color: var(--ink); }
+
+/* Run it */
+.run-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 28px; align-items: start; }
+.code-card { background: var(--term); border-radius: 5px; overflow: hidden; border: 1px solid var(--term-line); box-shadow: 10px 10px 0 var(--rule-strong); }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 16px; border-bottom: 1px solid var(--term-line); background: var(--term-bar); }
+.code-dots { display: flex; gap: 6px; margin-right: 4px; }
+.code-dots i { width: 9px; height: 9px; border-radius: 50%; background: #4a433b; display: block; }
+.code-dots i:first-child { background: var(--accent-bright); }
+.code-dots i:nth-child(2) { background: var(--term-warm); }
+.code-dots i:nth-child(3) { background: var(--term-mint); }
+.code-title { margin-right: auto; font-family: var(--font-mono); font-size: 11px; color: var(--term-muted); letter-spacing: 0.02em; }
+.copy-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 31px; padding: 0 10px;
+  border: 1px solid var(--term-line); border-radius: 3px;
+  background: transparent; color: var(--term-text);
+  font: 600 11px var(--font-sans); cursor: pointer;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.copy-btn:hover { background: #2a2622; border-color: #51483f; }
+.copy-btn svg { width: 13px; height: 13px; }
+.code-card pre { margin: 0; padding: 18px 18px 19px; overflow-x: auto; color: var(--term-text); font-size: 12.6px; line-height: 1.72; tab-size: 2; }
+.code-card code { background: transparent; border: 0; padding: 0; font-size: inherit; }
+.c-com { color: #928a7d; }
+.c-cmd { color: var(--term-warm); }
+.c-str { color: var(--term-mint); }
+.c-key { color: #e48a70; }
+.run-cards { display: grid; gap: 16px; }
+.run-card { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 4px; padding: 20px 22px; }
+.run-card h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 1.25rem; letter-spacing: -0.01em; }
+.run-card p { margin: 0; font-size: 13.8px; color: var(--ink-2); line-height: 1.56; }
+.run-card p + p { margin-top: 8px; }
+.run-card .panel-kicker { margin-bottom: 6px; }
+.run-card ul { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px dashed var(--rule-strong); }
+.run-card li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--rule-strong); font-size: 12.6px; }
+.run-card li span:first-child { color: var(--muted); }
+.run-card li code { background: transparent; border: 0; padding: 0; color: var(--ink); font-size: 11.8px; text-align: right; word-break: break-word; }
+.anatomy { margin-top: 26px; }
+.anatomy pre { padding: 20px 20px 21px; font-size: 12.4px; }
+.anatomy-note { margin: 14px 2px 0; font-size: 12.5px; color: var(--muted); max-width: 84ch; }
+
+/* Screenshots */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.shot { margin: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--paper-2); overflow: hidden; box-shadow: 7px 7px 0 var(--rule-strong); }
+.shot-btn { display: block; width: 100%; padding: 0; border: 0; background: var(--term); cursor: zoom-in; position: relative; }
+.shot-btn img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.shot-btn::after {
+  content: "＋"; position: absolute; right: 10px; bottom: 10px;
+  width: 30px; height: 30px; display: grid; place-items: center;
+  background: rgba(20, 19, 18, 0.84); color: #f4efe4; border-radius: 3px; font-size: 18px;
+  opacity: 0; transition: opacity 150ms var(--ease);
+}
+.shot-btn:hover::after, .shot-btn:focus-visible::after { opacity: 1; }
+.shot figcaption { padding: 13px 16px 14px; border-top: 1px solid var(--rule); }
+.shot figcaption strong { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--ink); }
+.shot figcaption span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+/* Lightbox */
+.lb { position: fixed; inset: 0; z-index: 80; background: rgba(15, 14, 12, 0.94); display: grid; place-items: center; padding: 24px; }
+.lb[hidden] { display: none; }
+.lb-inner { width: min(1180px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lb-img { max-width: 100%; max-height: 76vh; width: auto; height: auto; border: 1px solid #3c352e; border-radius: 5px; background: #141312; }
+.lb-cap { color: #f4efe4; font-size: 13px; text-align: center; max-width: 72ch; }
+.lb-close, .lb-nav {
+  position: absolute; display: grid; place-items: center;
+  width: 46px; height: 46px; border: 1px solid #5a5045; border-radius: 50%;
+  background: rgba(20, 19, 18, 0.9); color: #f4efe4; font-size: 22px; cursor: pointer;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.lb-close:hover, .lb-nav:hover { background: #2b2621; border-color: #b9aa97; }
+.lb-close { top: 20px; right: 20px; font-size: 24px; }
+.lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+.lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
+
+/* FAQ */
+.faq { border-top: 2px solid var(--line-strong); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px 2px; cursor: pointer; list-style: none; font-family: var(--font-serif); font-weight: 700; font-size: 1.18rem; letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--rule-strong); border-radius: 50%; font-family: var(--font-sans); font-size: 18px; font-weight: 400; color: var(--accent); line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq summary:hover { color: var(--accent); }
+.faq-body { padding: 0 2px 21px; max-width: 78ch; }
+.faq-body p { margin: 0; font-size: 14.7px; color: var(--ink-2); line-height: 1.63; }
+.faq-body p + p { margin-top: 9px; }
+.faq-body code { background: var(--paper-3); border: 1px solid var(--rule); padding: 0.06em 0.34em; border-radius: 3px; }
+
+/* Footer */
+.site-foot { background: var(--ink); color: var(--paper); padding: 46px 0 34px; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 32px; align-items: start; }
+.foot-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--paper); margin-bottom: 12px; }
+.foot-brand img { width: 32px; height: 32px; border-radius: 8px; }
+.foot-brand strong { font-family: var(--font-serif); font-size: 1.22rem; }
+.site-foot p { margin: 0; color: #c8c0b2; font-size: 13.5px; max-width: 58ch; line-height: 1.6; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: flex-end; }
+.foot-links a { color: var(--paper); font-size: 13px; font-weight: 600; text-decoration-color: #8d8374; text-underline-offset: 4px; }
+.foot-links a:hover { color: #ffd7a5; }
+.foot-base { display: flex; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; margin-top: 30px; padding-top: 16px; border-top: 1px solid #3b352d; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; color: #a8a092; text-transform: uppercase; }
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+  .ledger-card { max-width: 560px; }
+  .demo-grid { grid-template-columns: 1fr; gap: 30px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .steps li:nth-child(3) { border-right: 0; }
+  .steps li:nth-child(4) { padding-left: 0; border-top: 1px solid var(--rule); }
+  .steps li:nth-child(4)::before { top: auto; bottom: -7px; left: 0; }
+  .steps li:nth-child(5) { border-top: 1px solid var(--rule); }
+  .steps li:nth-child(5)::before { top: auto; bottom: -7px; left: 20px; }
+  .pipe-grid, .run-grid { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .foot-links { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  :root { --gutter: 18px; }
+  .section { padding: 68px 0; }
+  .hero { padding: 54px 0 58px; }
+  .nav { display: none; }
+  .site-head .head-inner { gap: 10px; flex-wrap: nowrap; }
+  .head-gh span { display: none; }
+  .head-gh { padding: 0 11px; }
+  .brand-text span { display: none; }
+  .topline-right { display: none; }
+  .linkstrip-grid { grid-template-columns: 1fr; }
+  .linkcell { border-left: 0; border-top: 1px solid var(--rule); padding: 16px 0; }
+  .linkcell:first-child { border-top: 0; padding-top: 4px; }
+  .linkcell:last-child { padding-right: 0; padding-bottom: 4px; }
+  .steps { grid-template-columns: 1fr; border-top: 0; }
+  .steps li, .steps li + li { border: 0; border-left: 2px solid var(--rule); padding: 0 0 24px 22px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before, .steps li:not(:first-child)::before, .steps li:nth-child(4)::before, .steps li:nth-child(5)::before { left: -7px; top: 4px; bottom: auto; }
+  .cat-cols { display: none; }
+  .cat-row { grid-template-columns: minmax(0, 1fr) auto; padding: 11px 15px; gap: 10px; }
+  .cat-tools, .cat-meta, .cat-foot { padding-left: 15px; padding-right: 15px; }
+  .cat-list { max-height: 580px; }
+  .cat-filters { width: 100%; }
+  .filter-btn { flex: 1 1 auto; justify-content: center; }
+  .shots { grid-template-columns: 1fr; }
+  .lb-close { top: 12px; right: 12px; }
+  .lb-prev { left: 8px; }
+  .lb-next { right: 8px; }
+  .lb-prev, .lb-next { width: 40px; height: 40px; }
+  .foot-base { flex-direction: column; gap: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 520ms var(--ease), transform 520ms var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  .topline, .site-head, .lb, .copy-btn, .cat-tools, .skip { display: none !important; }
+  .section { padding: 24px 0; }
+  body { background: #fff; color: #000; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+<div class="topline">
+  <div class="wrap topline-inner">
+    <span data-t="topLeft">SkillHub Daily Upload · an open ledger</span>
+    <span class="topline-right" data-t="topRight">832 catalog entries · 487 uploaded · 345 failed · 0 pending</span>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="SkillHub Daily Upload — home">
+      <img src="icon.png" width="36" height="36" alt="">
+      <span class="brand-text"><strong>SkillHub Daily Upload</strong><span data-t="brandSub">Gumroad ledger · GitHub Actions</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#ledger" data-t="navLedger">Ledger</a>
+      <a href="#catalog" data-t="navCatalog">Catalog</a>
+      <a href="#how" data-t="navHow">How it works</a>
+      <a href="#run" data-t="navRun">Run it</a>
+      <a href="#faq" data-t="navFaq">FAQ</a>
+    </nav>
+    <div class="head-actions">
+      <button class="lang" id="langBtn" type="button" aria-label="Türkçeye geç" data-t-a="langAria">TR</button>
+      <a class="head-gh" href="https://github.com/muhammertasci11/skillhub-daily-upload" aria-label="Source on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span><span data-t="heroEyebrow">Gumroad · Node.js · GitHub Actions</span></p>
+          <h1 data-t="heroTitle" data-t-html="1">Ten skills a day. <em>Every run written down.</em></h1>
+          <p class="lede" data-t="heroLede">A single-file Node.js uploader lists MCP skills on Gumroad in batches of ten, pauses between requests, and commits the ledger back to the repository after every skill — so the next run knows exactly where it stopped.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalog"><span data-t="heroBtn1">Browse the 832-entry catalog</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/muhammertasci11/skillhub-daily-upload" data-t="heroBtn2">Read the source</a>
+            <a class="text-link" href="#how" data-t="heroLink">See how a run works</a>
+          </div>
+          <ul class="facts">
+            <li><b>832</b><span data-t="fact1">catalog entries</span></li>
+            <li><b>10</b><span data-t="fact2">per batch cap</span></li>
+            <li><b>1.5 s</b><span data-t="fact3">between requests</span></li>
+            <li><b>0</b><span data-t="fact4">runtime dependencies</span></li>
+          </ul>
+        </div>
+
+        <aside class="ledger-card" aria-label="Current ledger snapshot">
+          <div class="stamp" aria-hidden="true"><span data-t="stamp1">QUEUE</span><strong data-t="stamp2">DRAINED</strong></div>
+          <div class="lc-head">
+            <p class="lc-kicker">upload-progress.json</p>
+            <p class="lc-date" data-t="lcDate">Snapshot · last run 8 Aug 2026</p>
+          </div>
+          <div class="lc-total">
+            <span class="num">832</span>
+            <span data-t="lcTotal">catalog entries</span>
+          </div>
+          <div class="split" role="img" aria-label="487 uploaded (58.5%) and 345 failed (41.5%) of 832 entries">
+            <span class="split-u"></span><span class="split-f"></span>
+          </div>
+          <dl class="lc-rows">
+            <div class="lc-row u"><dt><span class="dot" aria-hidden="true"></span><span data-t="lcU">Uploaded</span></dt><dd>487 <small>58.5%</small></dd></div>
+            <div class="lc-row f"><dt><span class="dot" aria-hidden="true"></span><span data-t="lcF">Failed</span></dt><dd>345 <small>41.5%</small></dd></div>
+            <div class="lc-row p"><dt><span class="dot" aria-hidden="true"></span><span data-t="lcP">Pending</span></dt><dd>0</dd></div>
+          </dl>
+          <div class="lc-foot">
+            <p data-t="lcFoot1" data-t-html="1">All 832 catalog entries are accounted for. One uploaded record, <code>TestA</code>, is not in the catalog — the raw ledger holds 488 uploaded names.</p>
+            <p data-t="lcFoot2">Last run: 2026-08-08T10:19:33.110Z</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="linkstrip" aria-label="Key files">
+    <div class="wrap linkstrip-grid">
+      <div class="linkcell">
+        <span class="lc-label" data-t="stripL1">The catalog</span>
+        <span class="lc-main">skills-index.json</span>
+        <span class="lc-sub" data-t="stripS1">832 skills, each with a name and description</span>
+      </div>
+      <div class="linkcell">
+        <span class="lc-label" data-t="stripL2">The ledger</span>
+        <span class="lc-main">upload-progress.json</span>
+        <span class="lc-sub" data-t="stripS2">uploaded, failed and lastRun — committed after every skill</span>
+      </div>
+      <a class="linkcell" href="https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/.github/workflows/daily-upload.yml">
+        <span class="lc-label" data-t="stripL3">The schedule</span>
+        <span class="lc-main">0 10 * * * · UTC</span>
+        <span class="lc-sub" data-t="stripS3">Daily Gumroad Upload workflow, also runnable by hand</span>
+      </a>
+    </div>
+  </div>
+
+  <section class="section demo-sec" id="ledger">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">01</span><span data-t="demoEyebrow">The ledger, live</span></p>
+        <h2 data-t="demoTitle">The queue is empty. The tool says so.</h2>
+        <p class="sec-lede" data-t="demoLede" data-t-html="1">Recorded against the real catalog and ledger. <code>--status</code> reads the files, <code>--dry-run</code> reports what a real run would do, and a drained queue exits without calling Gumroad at all.</p>
+      </div>
+      <div class="demo-grid">
+        <figure class="demo-frame">
+          <div class="demo-mat"><img src="shots/demo.gif" width="880" height="495" alt="Terminal recording: npm run status prints 832 catalog entries, 487 uploaded, 345 failed and 0 pending; npm run dry-run prints the same totals and Nothing pending." loading="lazy"></div>
+          <figcaption data-t="demoCap" data-t-html="1">demo.gif — real output of <code>npm run status</code> and <code>npm run dry-run</code>, replayed at terminal pace. No network calls.</figcaption>
+        </figure>
+        <ol class="demo-notes">
+          <li><span class="note-no">A</span><div><h3 data-t="dn1h">One catalog, one queue</h3><p data-t="dn1p" data-t-html="1">832 skills live in <code>skills-index.json</code>. A skill is pending only when it appears in neither <code>uploaded</code> nor <code>failed</code>.</p></div></li>
+          <li><span class="note-no">B</span><div><h3 data-t="dn2h">Read-only checks never write</h3><p data-t="dn2p" data-t-html="1">Both modes leave <code>upload-progress.json</code> byte-for-byte untouched. That is covered by the test suite.</p></div></li>
+          <li><span class="note-no">C</span><div><h3 data-t="dn3h">Drained means drained</h3><p data-t="dn3p">With 0 pending, the uploader prints a no-op message and exits without opening a single request. Scheduled runs stay quiet until a failed skill is retried.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="catalog">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">02</span><span data-t="catEyebrow">The catalog</span></p>
+        <h2 data-t="catTitle">All 832 skills, with their real ledger status.</h2>
+        <p class="sec-lede" data-t="catLede">Every row below is a real entry from <code>skills-index.json</code>, matched against <code>upload-progress.json</code>. Search by name, filter by status, and open the raw files to check the numbers yourself.</p>
+      </div>
+
+      <div class="cat-wrap">
+        <div class="cat-tools">
+          <label class="cat-search">
+            <span class="sr-only" data-t="catSearchLabel">Search the catalog</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+            <input id="catSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name or folder…" data-t-placeholder="catPlaceholder">
+            <button class="cat-clear" id="catClear" type="button" aria-label="Clear search" hidden>×</button>
+          </label>
+          <div class="cat-filters" role="group" aria-label="Filter by status">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true"><span class="fdot all" aria-hidden="true"></span><span data-t="fAll">All</span><span class="cnt">832</span></button>
+            <button class="filter-btn" type="button" data-filter="u" aria-pressed="false"><span class="fdot u" aria-hidden="true"></span><span data-t="fU">Uploaded</span><span class="cnt">487</span></button>
+            <button class="filter-btn" type="button" data-filter="f" aria-pressed="false"><span class="fdot f" aria-hidden="true"></span><span data-t="fF">Failed</span><span class="cnt">345</span></button>
+            <button class="filter-btn" type="button" data-filter="p" aria-pressed="false"><span class="fdot p" aria-hidden="true"></span><span data-t="fP">Pending</span><span class="cnt">0</span></button>
+          </div>
+        </div>
+        <div class="cat-meta">
+          <p id="catSummary" aria-live="polite"><strong>Showing 24 of 832 entries</strong> · status from upload-progress.json</p>
+          <p><code>skills-index.json</code> × <code>upload-progress.json</code></p>
+        </div>
+        <div class="cat-cols" aria-hidden="true"><span data-t="colSkill">Skill · display name / folder</span><span data-t="colStatus">Ledger status</span></div>
+        <ul class="cat-list" id="catList" aria-label="Catalog entries"></ul>
+        <div class="cat-empty" id="catEmpty" hidden>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="m21 21 7 7M10 14h8"/></svg>
+          <strong data-t="emptyTitle">No skills match that search.</strong>
+          <span data-t="emptyBody">Try a shorter fragment of the name or folder.</span>
+          <div><button class="btn btn-ghost btn-small" id="catReset" type="button" data-t="emptyBtn">Clear search and filters</button></div>
+        </div>
+        <div class="cat-foot">
+          <p data-t="catFoot1" data-t-html="1">Status legend: <strong>Uploaded</strong> is in the uploaded ledger, <strong>Failed</strong> is waiting in the failed ledger, <strong>Pending</strong> is in neither. Pending is 0 right now.</p>
+          <button class="btn btn-ghost btn-small" id="catMore" type="button" hidden data-t="moreBtn">Show 48 more</button>
+          <p data-t="catFoot2" data-t-html="1">One uploaded name, <code>TestA</code>, has no catalog entry, so it appears in no row above. <a href="https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/upload-progress.json">Check the raw ledger</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">03</span><span data-t="howEyebrow">How a run works</span></p>
+        <h2 data-t="howTitle">From a cron line to a committed ledger.</h2>
+        <p class="sec-lede" data-t="howLede">Five steps, no server, no database. The repository is the only state, and a GitHub Actions workflow is the only clock.</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <p class="step-time" data-t="s1time">10:00 UTC daily</p>
+          <h3 data-t="s1h">The clock ticks</h3>
+          <p data-t="s1p">GitHub Actions fires the scheduled workflow, or you start it by hand with workflow_dispatch.</p>
+          <code>cron: '0 10 * * *'</code>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <p class="step-time" data-t="s2time">Checkout · Node 20</p>
+          <h3 data-t="s2h">Read the two files</h3>
+          <p data-t="s2p">The script loads the catalog and the ledger, then selects up to ten entries that are in neither uploaded nor failed.</p>
+          <code>pendingSkills.slice(0, 10)</code>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <p class="step-time" data-t="s3time">One at a time</p>
+          <h3 data-t="s3h">Post to Gumroad</h3>
+          <p data-t="s3p">Each skill becomes one form-encoded request: token, name, price and description. A 30-second timeout guards every call.</p>
+          <code>POST api.gumroad.com/v2/products</code>
+        </li>
+        <li>
+          <span class="step-no">04</span>
+          <p class="step-time" data-t="s4time">After each skill</p>
+          <h3 data-t="s4h">Write the ledger</h3>
+          <p data-t="s4p">Success appends the folder name to uploaded; an error appends it to failed. The JSON is saved immediately, then the script pauses 1.5 seconds.</p>
+          <code>saveProgress(progress) → sleep(1500)</code>
+        </li>
+        <li>
+          <span class="step-no">05</span>
+          <p class="step-time" data-t="s5time">Only if changed</p>
+          <h3 data-t="s5h">Commit the progress</h3>
+          <p data-t="s5p">If the ledger changed, the workflow commits it as “Update upload progress [skip ci]” so tomorrow's run reads the new state.</p>
+          <code>git commit → git push</code>
+        </li>
+      </ol>
+
+      <div class="pipe-grid">
+        <div class="panel trace-panel">
+          <span class="panel-kicker" data-t="traceKicker">Shape of a run with pending skills</span>
+          <h3 data-t="traceTitle">What the log looks like</h3>
+<pre class="trace">$ node daily-uploader.js <b>$GUMROAD_ACCESS_TOKEN</b>
+
+=== Daily Upload: 10 skills ===
+Progress: 410/832 uploaded, 10 pending
+<i>✓</i> skill-one → https://gumroad.com/l/…
+<i>✓</i> skill-two → https://gumroad.com/l/…
+<i>✗</i> skill-three: Request timed out after 30s
+<i>✓</i> skill-four → https://gumroad.com/l/…
+…
+Done for today. Total: 418/832 uploaded, 414 failed.</pre>
+          <p class="trace-cap" data-t="traceCap">Illustrative log, matching the exact line formats in daily-uploader.js. URLs and skill names are placeholders; the real run stores the short URL returned by Gumroad.</p>
+        </div>
+        <div class="panel">
+          <span class="panel-kicker" data-t="guardKicker">Built-in limits, stated plainly</span>
+          <h3 data-t="guardTitle">What the script does — and does not do</h3>
+          <ul class="guards">
+            <li><strong data-t="g1s">Drained queues cost nothing</strong><span data-t="g1t">With zero pending skills the uploader prints a no-op line and returns before any HTTP request is created.</span></li>
+            <li><strong data-t="g2s">Failures do not stop the batch</strong><span data-t="g2t">A rejected or timed-out skill lands in failed and the loop moves on. Error text goes to the job log, not to the JSON.</span></li>
+            <li><strong data-t="g3s">No retry loop</strong><span data-t="g3t">Failed entries are never retried automatically. To retry one, remove its folder name from the failed array; the next run picks it up again.</span></li>
+            <li><strong data-t="g4s">Possible duplicate on a crash</strong><span data-t="g4t">If the process dies after Gumroad accepts a product but before the ledger is saved, the next run can try that skill again. There is no idempotency key.</span></li>
+            <li><strong data-t="g5s">GitHub owns the schedule</strong><span data-t="g5t">Scheduled runs can start late, and GitHub disables schedules in repositories with no activity for 60 days. Manual workflow_dispatch still works.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="run">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">04</span><span data-t="runEyebrow">Run it yourself</span></p>
+        <h2 data-t="runTitle">Two files, one script, no build step.</h2>
+        <p class="sec-lede" data-t="runLede">Inspect the ledger, preview the next batch, run the tests — all without a Gumroad token. A real upload needs Node.js 18 or newer and a Gumroad access token with product-write permission.</p>
+      </div>
+
+      <div class="run-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-title">terminal · repo root</span>
+            <button class="copy-btn" type="button" data-copy="cmdQuick" aria-label="Copy commands"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg><span data-t="copy">Copy</span></button>
+          </div>
+<pre id="cmdQuick"><code><span class="c-com"># Node.js 18 or newer · no install needed</span>
+<span class="c-cmd">npm run status</span>      <span class="c-com"># catalog + ledger totals</span>
+<span class="c-cmd">npm run dry-run</span>     <span class="c-com"># next batch, no API calls</span>
+<span class="c-cmd">npm test</span>            <span class="c-com"># 14 node:test cases</span>
+
+<span class="c-com"># Real upload: the token is the positional argument</span>
+<span class="c-cmd">node daily-uploader.js</span> <span class="c-str">"$GUMROAD_ACCESS_TOKEN"</span></code></pre>
+        </div>
+
+        <div class="run-cards">
+          <div class="run-card">
+            <span class="panel-kicker" data-t="rc1k">Runtime</span>
+            <h3 data-t="rc1h">Built-ins only</h3>
+            <p data-t="rc1p">The uploader uses <code>fs</code>, <code>path</code>, <code>https</code> and <code>URLSearchParams</code>. <code>package.json</code> declares zero dependencies, so there is nothing to install or audit.</p>
+          </div>
+          <div class="run-card">
+            <span class="panel-kicker" data-t="rc2k">Token handling</span>
+            <h3 data-t="rc2h">Never hard-coded</h3>
+            <p data-t="rc2p">Locally the token is passed as an argument; in Actions it comes from the <code>GUMROAD_ACCESS_TOKEN</code> repository secret. The script sends it only in the POST body to <code>api.gumroad.com</code>.</p>
+          </div>
+          <div class="run-card">
+            <span class="panel-kicker" data-t="rc3k">Request fields</span>
+            <h3 data-t="rc3h">What one upload sends</h3>
+            <ul>
+              <li><span>Endpoint</span><code>POST /v2/products</code></li>
+              <li><span>name</span><code>MCP Skill: &lt;name&gt;</code></li>
+              <li><span>price</span><code>700</code></li>
+              <li><span>description</span><code>desc</code></li>
+              <li><span>timeout</span><code>30 s</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="anatomy">
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-title">one request · fields shown, token masked</span>
+            <button class="copy-btn" type="button" data-copy="cmdRequest" aria-label="Copy request shape"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg><span data-t="copy">Copy</span></button>
+          </div>
+<pre id="cmdRequest"><code><span class="c-cmd">POST</span> /v2/products HTTP/1.1
+<span class="c-key">Host:</span> api.gumroad.com
+<span class="c-key">Content-Type:</span> application/x-www-form-urlencoded
+<span class="c-key">Content-Length:</span> <span class="c-com">computed from the encoded body</span>
+
+<span class="c-key">access_token</span>=••••••••••••••••
+<span class="c-key">&amp;name</span>=MCP+Skill%3A+&lt;skill.name&gt;
+<span class="c-key">&amp;price</span>=700
+<span class="c-key">&amp;description</span>=&lt;skill.desc&gt;</code></pre>
+        </div>
+        <p class="anatomy-note" data-t="anatomyNote" data-t-html="1"><code>price=700</code> is Gumroad's minor-unit price, i.e. US$7.00. A response counts as success only when it parses as JSON with <code>success: true</code> and a <code>product.short_url</code>; that URL is what the job log prints after the check mark. Current snapshots: all 832 catalog entries carry a non-empty description.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="screenshots">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">05</span><span data-t="galEyebrow">Captured from the terminal</span></p>
+        <h2 data-t="galTitle">Real output, not a mock-up.</h2>
+        <p class="sec-lede" data-t="galLede">Both frames were captured from the repository at <code>98d8592</code> against the real 832-entry catalog and ledger. Select a frame to enlarge it.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <button class="shot-btn" type="button" data-shot="0" data-cap="gal1cap" aria-label="Enlarge status output screenshot">
+            <img src="shots/status-terminal.png" width="1280" height="720" alt="Terminal showing npm run status: Catalog 832 skills, Uploaded 487 in catalog (488 progress records), Failed 345, Pending 0, Last run 2026-08-08T10:19:33.110Z, and a note that TestA is not in the catalog." loading="lazy">
+          </button>
+          <figcaption><strong>npm run status</strong><span data-t="gal1cap">Catalog, uploaded, failed, pending, last run — plus the orphan TestA note and the retry hint.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <button class="shot-btn" type="button" data-shot="1" data-cap="gal2cap" aria-label="Enlarge dry-run output screenshot">
+            <img src="shots/dryrun-terminal.png" width="1280" height="720" alt="Terminal showing npm run dry-run: Catalog 832 skills, uploaded 487, failed 345, pending 0, and the message that nothing is pending and a real run would exit without calling the Gumroad API." loading="lazy">
+          </button>
+          <figcaption><strong>npm run dry-run</strong><span data-t="gal2cap">The next batch preview. With zero pending entries it says so and confirms no API call would be made.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="sec-no">06</span><span data-t="faqEyebrow">Questions, answered</span></p>
+        <h2 data-t="faqTitle">The fine print, before you rely on it.</h2>
+        <p class="sec-lede" data-t="faqLede">Everything here describes the code and data in the public repository as of 30 December 2026.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary data-t="q1">Is it uploading skills right now?</summary>
+          <div class="faq-body"><p data-t="a1">No. The queue is drained: 0 of 832 catalog entries are pending, so a scheduled run prints a no-op message and makes no API calls. It will stay that way until a failed entry is removed from <code>failed</code> or the catalog gains a new entry without a ledger record.</p></div>
+        </details>
+        <details>
+          <summary data-t="q2">Why are 345 entries failed instead of pending?</summary>
+          <div class="faq-body"><p data-t="a2">Every catalog entry that is not in <code>uploaded</code> is recorded in <code>failed</code>. The uploader never retries failed skills on its own, so the queue is empty. Only the folder name is stored — the error message from that attempt lived in the job log and is not kept in <code>upload-progress.json</code>.</p><p data-t="a2b">To retry one, remove its folder name from <code>failed</code>. The next run treats it as pending and picks it up in catalog order, up to ten at a time.</p></div>
+        </details>
+        <details>
+          <summary data-t="q3">What is the TestA note in the status output?</summary>
+          <div class="faq-body"><p data-t="a3"><code>upload-progress.json</code> lists 488 names under <code>uploaded</code>, but only 487 of them exist in <code>skills-index.json</code>. The extra name is <code>TestA</code>. The CLI counts status inside the catalog (487) and reports the orphan separately so the numbers still add up to 832.</p></div>
+        </details>
+        <details>
+          <summary data-t="q4">Does the workflow really run at 10:00 every day?</summary>
+          <div class="faq-body"><p data-t="a4">The cron expression is <code>0 10 * * *</code> in UTC, and GitHub Actions can start scheduled jobs later than the stated time. GitHub also disables scheduled workflows in repositories with no activity for 60 days, and the workflow only runs when it is enabled. It can always be started manually with <code>workflow_dispatch</code>.</p></div>
+        </details>
+        <details>
+          <summary data-t="q5">How do I retry everything that failed?</summary>
+          <div class="faq-body"><p data-t="a5">Set <code>"failed": []</code> in <code>upload-progress.json</code> and let the schedule run, or trigger the workflow manually. All 345 entries become pending and the uploader works through ten per run. There is no bulk-retry flag; the ledger file is the control.</p></div>
+        </details>
+        <details>
+          <summary data-t="q6">Can a skill be uploaded twice?</summary>
+          <div class="faq-body"><p data-t="a6">Yes, in one narrow case: if Gumroad accepts a product but the process stops before <code>saveProgress</code> writes the updated ledger, the skill stays pending and the next run sends it again. The script sends no idempotency key and checks no existing-product list. The 1.5-second pause and per-skill save keep the window small, not zero.</p></div>
+        </details>
+        <details>
+          <summary data-t="q7">What does the uploader send to Gumroad?</summary>
+          <div class="faq-body"><p data-t="a7">A form-encoded <code>POST</code> to <code>https://api.gumroad.com/v2/products</code> with four fields: <code>access_token</code>, <code>name</code> (<code>MCP Skill: &lt;name&gt;</code>), <code>price</code> (<code>700</code>, i.e. US$7.00) and <code>description</code> (the catalog description). A request succeeds only if the JSON response has <code>success: true</code> and a <code>product.short_url</code>.</p></div>
+        </details>
+        <details>
+          <summary data-t="q8">Can I point it at another catalog or price?</summary>
+          <div class="faq-body"><p data-t="a8">The files are fixed paths next to the script: <code>skills-index.json</code> as an array of <code>{ dirName, name, desc }</code> objects and <code>upload-progress.json</code> with <code>uploaded</code>, <code>failed</code> and <code>lastRun</code>. The batch limit (<code>DAILY_LIMIT = 10</code>), price (<code>PRODUCT_PRICE = '700'</code>) and Gumroad endpoint are constants in <code>daily-uploader.js</code>, not command-line options. Editing them is a code change, and the test suite should be run afterwards.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="foot-brand" href="#top"><img src="icon.png" width="32" height="32" alt=""><strong>SkillHub Daily Upload</strong></a>
+        <p data-t="footText">A small, honest batch uploader: one catalog file, one ledger file, one scheduled workflow. The public repository is the source of truth for every number on this page.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://github.com/muhammertasci11/skillhub-daily-upload" data-t="footRepo">Repository</a>
+        <a href="https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/README.md" data-t="footReadme">README</a>
+        <a href="https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/skills-index.json" data-t="footCatalog">Catalog JSON</a>
+        <a href="https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/upload-progress.json" data-t="footLedger">Ledger JSON</a>
+        <a href="https://muhammertasci11.github.io/" data-t="footAuthor">Author</a>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span data-t="footBase1">Snapshot 30 Dec 2026 · data on main</span>
+      <span data-t="footBase2">MIT License · built by Muhammer Taşçı</span>
+    </div>
+  </div>
+</footer>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
+  <button class="lb-close" id="lbClose" type="button" aria-label="Close viewer" data-t-a="lbClose">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous screenshot" data-t-a="lbPrev">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next screenshot" data-t-a="lbNext">›</button>
+  <div class="lb-inner">
+    <img class="lb-img" id="lbImg" src="shots/status-terminal.png" alt="">
+    <p class="lb-cap" id="lbCap"></p>
+  </div>
+</div>
+
+<script id="catalog-data" type="application/json">[["-21risk-automation","-21risk-automation","u"],["-2chat-automation","-2chat-automation","u"],["ably-automation","ably-automation","u"],["abstract-automation","abstract-automation","u"],["abuselpdb-automation","abuselpdb-automation","u"],["abyssale-automation","abyssale-automation","u"],["accelo-automation","accelo-automation","u"],["accredible-certificates-automation","accredible-certificates-automation","u"],["acculynx-automation","acculynx-automation","u"],["active-campaign-automation","active-campaign-automation","f"],["addresszen-automation","addresszen-automation","f"],["adobe-automation","adobe-automation","f"],["adrapid-automation","adrapid-automation","f"],["adyntel-automation","adyntel-automation","f"],["aero-workflow-automation","aero-workflow-automation","f"],["aeroleads-automation","aeroleads-automation","f"],["affinda-automation","affinda-automation","f"],["affinity-automation","affinity-automation","f"],["agencyzoom-automation","agencyzoom-automation","f"],["agent-mail-automation","agent-mail-automation","f"],["agentql-automation","agentql-automation","f"],["agenty-automation","agenty-automation","f"],["agiled-automation","agiled-automation","f"],["agility-cms-automation","agility-cms-automation","f"],["Ahrefs Automation","ahrefs-automation","f"],["ai-ml-api-automation","ai-ml-api-automation","f"],["aivoov-automation","aivoov-automation","f"],["alchemy-automation","alchemy-automation","f"],["algodocs-automation","algodocs-automation","f"],["algolia-automation","algolia-automation","u"],["all-images-ai-automation","all-images-ai-automation","u"],["alpha-vantage-automation","alpha-vantage-automation","u"],["altoviz-automation","altoviz-automation","u"],["alttext-ai-automation","alttext-ai-automation","u"],["amara-automation","amara-automation","u"],["amazon-automation","amazon-automation","u"],["ambee-automation","ambee-automation","u"],["ambient-weather-automation","ambient-weather-automation","u"],["amcards-automation","amcards-automation","u"],["anchor-browser-automation","anchor-browser-automation","f"],["anonyflow-automation","anonyflow-automation","f"],["anthropic-administrator-automation","anthropic-administrator-automation","f"],["anthropic_administrator-automation","anthropic_administrator-automation","f"],["apaleo-automation","apaleo-automation","f"],["apex27-automation","apex27-automation","f"],["api-bible-automation","api-bible-automation","f"],["api-labz-automation","api-labz-automation","f"],["api-ninjas-automation","api-ninjas-automation","f"],["api-sports-automation","api-sports-automation","f"],["api2pdf-automation","api2pdf-automation","u"],["apiflash-automation","apiflash-automation","u"],["Apify Automation","apify-automation","u"],["apilio-automation","apilio-automation","u"],["apipie-ai-automation","apipie-ai-automation","u"],["apitemplate-io-automation","apitemplate-io-automation","u"],["apiverve-automation","apiverve-automation","u"],["Apollo Automation","apollo-automation","u"],["appcircle-automation","appcircle-automation","u"],["appdrag-automation","appdrag-automation","u"],["appointo-automation","appointo-automation","u"],["appsflyer-automation","appsflyer-automation","u"],["appveyor-automation","appveyor-automation","u"],["aryn-automation","aryn-automation","u"],["ascora-automation","ascora-automation","u"],["Ashby Automation","ashby-automation","u"],["asin-data-api-automation","asin-data-api-automation","u"],["astica-ai-automation","astica-ai-automation","u"],["async-interview-automation","async-interview-automation","u"],["atlassian-automation","atlassian-automation","u"],["Attio Automation","attio-automation","f"],["auth0-automation","auth0-automation","f"],["autobound-automation","autobound-automation","f"],["autom-automation","autom-automation","f"],["axonaut-automation","axonaut-automation","f"],["ayrshare-automation","ayrshare-automation","f"],["backendless-automation","backendless-automation","f"],["bannerbear-automation","bannerbear-automation","f"],["bart-automation","bart-automation","f"],["baselinker-automation","baselinker-automation","f"],["baserow-automation","baserow-automation","u"],["basin-automation","basin-automation","u"],["battlenet-automation","battlenet-automation","u"],["beaconchain-automation","beaconchain-automation","u"],["beaconstac-automation","beaconstac-automation","u"],["beamer-automation","beamer-automation","u"],["beeminder-automation","beeminder-automation","u"],["bench-automation","bench-automation","u"],["benchmark-email-automation","benchmark-email-automation","u"],["benzinga-automation","benzinga-automation","u"],["bestbuy-automation","bestbuy-automation","u"],["better-proposals-automation","better-proposals-automation","u"],["better-stack-automation","better-stack-automation","u"],["bidsketch-automation","bidsketch-automation","u"],["big-data-cloud-automation","big-data-cloud-automation","u"],["bigmailer-automation","bigmailer-automation","u"],["bigml-automation","bigml-automation","u"],["bigpicture-io-automation","bigpicture-io-automation","u"],["bitquery-automation","bitquery-automation","u"],["bitwarden-automation","bitwarden-automation","u"],["blackbaud-automation","blackbaud-automation","u"],["blackboard-automation","blackboard-automation","u"],["blocknative-automation","blocknative-automation","u"],["boldsign-automation","boldsign-automation","u"],["bolna-automation","bolna-automation","u"],["boloforms-automation","boloforms-automation","u"],["bolt-iot-automation","bolt-iot-automation","u"],["bonsai-automation","bonsai-automation","u"],["bookingmood-automation","bookingmood-automation","u"],["booqable-automation","booqable-automation","u"],["borneo-automation","borneo-automation","u"],["botbaba-automation","botbaba-automation","u"],["botpress-automation","botpress-automation","u"],["botsonic-automation","botsonic-automation","u"],["botstar-automation","botstar-automation","u"],["bouncer-automation","bouncer-automation","u"],["boxhero-automation","boxhero-automation","u"],["Braintree Automation","braintree-automation","u"],["brandfetch-automation","brandfetch-automation","u"],["breeze-automation","breeze-automation","u"],["breezy-hr-automation","breezy-hr-automation","u"],["brex-automation","brex-automation","u"],["brex-staging-automation","brex-staging-automation","u"],["brightdata-automation","brightdata-automation","u"],["brightpearl-automation","brightpearl-automation","u"],["brilliant-directories-automation","brilliant-directories-automation","u"],["browseai-automation","browseai-automation","u"],["browser-tool-automation","browser-tool-automation","u"],["browserbase-tool-automation","browserbase-tool-automation","u"],["browserhub-automation","browserhub-automation","u"],["browserless-automation","browserless-automation","f"],["btcpay-server-automation","btcpay-server-automation","f"],["bubble-automation","bubble-automation","f"],["bugbug-automation","bugbug-automation","f"],["bugherd-automation","bugherd-automation","f"],["bugsnag-automation","bugsnag-automation","f"],["buildkite-automation","buildkite-automation","f"],["builtwith-automation","builtwith-automation","f"],["bunnycdn-automation","bunnycdn-automation","f"],["byteforms-automation","byteforms-automation","f"],["cabinpanda-automation","cabinpanda-automation","u"],["cal-automation","cal-automation","u"],["calendarhero-automation","calendarhero-automation","u"],["callerapi-automation","callerapi-automation","u"],["callingly-automation","callingly-automation","u"],["callpage-automation","callpage-automation","u"],["campaign-cleaner-automation","campaign-cleaner-automation","u"],["campayn-automation","campayn-automation","u"],["canny-automation","canny-automation","u"],["canvas-automation","canvas-automation","u"],["Capsule CRM Automation","capsule-crm-automation","u"],["capsule_crm-automation","capsule_crm-automation","u"],["carbone-automation","carbone-automation","u"],["cardly-automation","cardly-automation","u"],["castingwords-automation","castingwords-automation","u"],["cats-automation","cats-automation","u"],["cdr-platform-automation","cdr-platform-automation","u"],["census-bureau-automation","census-bureau-automation","u"],["centralstationcrm-automation","centralstationcrm-automation","u"],["certifier-automation","certifier-automation","u"],["chaser-automation","chaser-automation","u"],["chatbotkit-automation","chatbotkit-automation","u"],["chatfai-automation","chatfai-automation","u"],["chatwork-automation","chatwork-automation","u"],["chmeetings-automation","chmeetings-automation","u"],["cincopa-automation","cincopa-automation","u"],["claid-ai-automation","claid-ai-automation","u"],["classmarker-automation","classmarker-automation","u"],["clearout-automation","clearout-automation","u"],["clickmeeting-automation","clickmeeting-automation","u"],["Clockify Automation","clockify-automation","f"],["cloudcart-automation","cloudcart-automation","f"],["cloudconvert-automation","cloudconvert-automation","f"],["cloudflare-api-key-automation","cloudflare-api-key-automation","f"],["cloudflare-automation","cloudflare-automation","f"],["cloudflare-browser-rendering-automation","cloudflare-browser-rendering-automation","f"],["Cloudinary Automation","cloudinary-automation","f"],["cloudlayer-automation","cloudlayer-automation","f"],["cloudpress-automation","cloudpress-automation","f"],["coassemble-automation","coassemble-automation","f"],["codacy-automation","codacy-automation","u"],["codeinterpreter-automation","codeinterpreter-automation","u"],["codereadr-automation","codereadr-automation","u"],["Coinbase Automation","coinbase-automation","u"],["coinmarketcal-automation","coinmarketcal-automation","u"],["coinmarketcap-automation","coinmarketcap-automation","u"],["coinranking-automation","coinranking-automation","u"],["college-football-data-automation","college-football-data-automation","u"],["composio-automation","composio-automation","u"],["composio-search-automation","composio-search-automation","u"],["connecteam-automation","connecteam-automation","f"],["Contentful Automation","contentful-automation","f"],["contentful-graphql-automation","contentful-graphql-automation","f"],["control-d-automation","control-d-automation","f"],["conversion-tools-automation","conversion-tools-automation","f"],["convertapi-automation","convertapi-automation","f"],["conveyor-automation","conveyor-automation","f"],["convolo-ai-automation","convolo-ai-automation","f"],["corrently-automation","corrently-automation","f"],["countdown-api-automation","countdown-api-automation","f"],["coupa-automation","coupa-automation","u"],["craftmypdf-automation","craftmypdf-automation","u"],["crowdin-automation","crowdin-automation","u"],["crustdata-automation","crustdata-automation","u"],["cults-automation","cults-automation","u"],["curated-automation","curated-automation","u"],["currents-api-automation","currents-api-automation","u"],["Customer.io Automation","customerio-automation","u"],["customgpt-automation","customgpt-automation","u"],["customjs-automation","customjs-automation","u"],["cutt-ly-automation","cutt-ly-automation","f"],["d2lbrightspace-automation","d2lbrightspace-automation","f"],["dadata-ru-automation","dadata-ru-automation","f"],["daffy-automation","daffy-automation","f"],["dailybot-automation","dailybot-automation","f"],["datagma-automation","datagma-automation","f"],["datarobot-automation","datarobot-automation","f"],["deadline-funnel-automation","deadline-funnel-automation","f"],["deel-automation","deel-automation","f"],["deepgram-automation","deepgram-automation","f"],["demio-automation","demio-automation","u"],["desktime-automation","desktime-automation","u"],["detrack-automation","detrack-automation","u"],["dialmycalls-automation","dialmycalls-automation","u"],["dialpad-automation","dialpad-automation","u"],["dictionary-api-automation","dictionary-api-automation","u"],["diffbot-automation","diffbot-automation","u"],["digicert-automation","digicert-automation","u"],["digital-ocean-automation","digital-ocean-automation","u"],["discordbot-automation","discordbot-automation","u"],["dnsfilter-automation","dnsfilter-automation","u"],["dock-certs-automation","dock-certs-automation","u"],["Docker Hub Automation","docker-hub-automation","u"],["docker_hub-automation","docker_hub-automation","u"],["docmosis-automation","docmosis-automation","u"],["docnify-automation","docnify-automation","u"],["docsbot-ai-automation","docsbot-ai-automation","u"],["docsumo-automation","docsumo-automation","u"],["docugenerate-automation","docugenerate-automation","u"],["documenso-automation","documenso-automation","u"],["documint-automation","documint-automation","f"],["docupilot-automation","docupilot-automation","f"],["docupost-automation","docupost-automation","f"],["docuseal-automation","docuseal-automation","f"],["doppler-marketing-automation-automation","doppler-marketing-automation-automation","f"],["doppler-secretops-automation","doppler-secretops-automation","f"],["dotsimple-automation","dotsimple-automation","f"],["dovetail-automation","dovetail-automation","f"],["dpd2-automation","dpd2-automation","f"],["draftable-automation","draftable-automation","f"],["dreamstudio-automation","dreamstudio-automation","f"],["drip-jobs-automation","drip-jobs-automation","f"],["dripcel-automation","dripcel-automation","f"],["dromo-automation","dromo-automation","f"],["dropbox-sign-automation","dropbox-sign-automation","f"],["dropcontact-automation","dropcontact-automation","f"],["dungeon-fighter-online-automation","dungeon-fighter-online-automation","f"],["Dynamics 365 Automation","dynamics365-automation","f"],["echtpost-automation","echtpost-automation","f"],["ElevenLabs Automation","elevenlabs-automation","f"],["elorus-automation","elorus-automation","u"],["emailable-automation","emailable-automation","u"],["emaillistverify-automation","emaillistverify-automation","u"],["emailoctopus-automation","emailoctopus-automation","u"],["emelia-automation","emelia-automation","u"],["encodian-automation","encodian-automation","u"],["endorsal-automation","endorsal-automation","u"],["enginemailer-automation","enginemailer-automation","u"],["enigma-automation","enigma-automation","u"],["entelligence-automation","entelligence-automation","u"],["eodhd-apis-automation","eodhd-apis-automation","f"],["epic-games-automation","epic-games-automation","f"],["esignatures-io-automation","esignatures-io-automation","f"],["espocrm-automation","espocrm-automation","f"],["esputnik-automation","esputnik-automation","f"],["etermin-automation","etermin-automation","f"],["evenium-automation","evenium-automation","f"],["Eventbrite Automation","eventbrite-automation","f"],["eventee-automation","eventee-automation","f"],["eventzilla-automation","eventzilla-automation","f"],["everhour-automation","everhour-automation","u"],["eversign-automation","eversign-automation","u"],["exa-automation","exa-automation","u"],["Excel Automation","excel-automation","u"],["exist-automation","exist-automation","u"],["expofp-automation","expofp-automation","u"],["extracta-ai-automation","extracta-ai-automation","u"],["Facebook Automation","facebook-automation","u"],["faceup-automation","faceup-automation","u"],["factorial-automation","factorial-automation","u"],["feathery-automation","feathery-automation","u"],["felt-automation","felt-automation","u"],["fibery-automation","fibery-automation","u"],["fidel-api-automation","fidel-api-automation","u"],["files-com-automation","files-com-automation","u"],["fillout-forms-automation","fillout-forms-automation","u"],["fillout_forms-automation","fillout_forms-automation","u"],["finage-automation","finage-automation","u"],["findymail-automation","findymail-automation","u"],["finerworks-automation","finerworks-automation","u"],["fingertip-automation","fingertip-automation","u"],["finmei-automation","finmei-automation","u"],["fireberry-automation","fireberry-automation","u"],["Firecrawl Automation","firecrawl-automation","u"],["fireflies-automation","fireflies-automation","u"],["firmao-automation","firmao-automation","u"],["fitbit-automation","fitbit-automation","u"],["fixer-automation","fixer-automation","u"],["fixer-io-automation","fixer-io-automation","u"],["flexisign-automation","flexisign-automation","u"],["flowiseai-automation","flowiseai-automation","f"],["flutterwave-automation","flutterwave-automation","f"],["fluxguard-automation","fluxguard-automation","f"],["folk-automation","folk-automation","f"],["fomo-automation","fomo-automation","f"],["forcemanager-automation","forcemanager-automation","f"],["formbricks-automation","formbricks-automation","f"],["formcarry-automation","formcarry-automation","f"],["formdesk-automation","formdesk-automation","f"],["formsite-automation","formsite-automation","f"],["foursquare-automation","foursquare-automation","f"],["fraudlabs-pro-automation","fraudlabs-pro-automation","f"],["FreshBooks Automation","freshbooks-automation","f"],["front-automation","front-automation","f"],["fullenrich-automation","fullenrich-automation","f"],["gagelist-automation","gagelist-automation","f"],["gamma-automation","gamma-automation","f"],["gan-ai-automation","gan-ai-automation","f"],["gatherup-automation","gatherup-automation","f"],["gemini-automation","gemini-automation","f"],["gender-api-automation","gender-api-automation","u"],["genderapi-io-automation","genderapi-io-automation","u"],["genderize-automation","genderize-automation","u"],["geoapify-automation","geoapify-automation","u"],["geocodio-automation","geocodio-automation","u"],["geokeo-automation","geokeo-automation","u"],["getform-automation","getform-automation","u"],["gift-up-automation","gift-up-automation","u"],["gigasheet-automation","gigasheet-automation","u"],["giphy-automation","giphy-automation","u"],["gist-automation","gist-automation","u"],["givebutter-automation","givebutter-automation","u"],["gladia-automation","gladia-automation","u"],["gleap-automation","gleap-automation","u"],["globalping-automation","globalping-automation","u"],["go-to-webinar-automation","go-to-webinar-automation","u"],["godial-automation","godial-automation","u"],["Gong Automation","gong-automation","u"],["goodbits-automation","goodbits-automation","u"],["goody-automation","goody-automation","u"],["google-address-validation-automation","google-address-validation-automation","f"],["google-admin-automation","google-admin-automation","f"],["google-classroom-automation","google-classroom-automation","f"],["google-cloud-vision-automation","google-cloud-vision-automation","f"],["google-maps-automation","google-maps-automation","f"],["google-search-console-automation","google-search-console-automation","f"],["googleads-automation","googleads-automation","f"],["googlebigquery-automation","googlebigquery-automation","f"],["googlecalendar-automation","googlecalendar-automation","f"],["googledocs-automation","googledocs-automation","f"],["googledrive-automation","googledrive-automation","u"],["googlemeet-automation","googlemeet-automation","u"],["googlephotos-automation","googlephotos-automation","u"],["googleslides-automation","googleslides-automation","u"],["googlesuper-automation","googlesuper-automation","u"],["googletasks-automation","googletasks-automation","u"],["google_admin-automation","google_admin-automation","u"],["google_classroom-automation","google_classroom-automation","u"],["google_maps-automation","google_maps-automation","u"],["google_search_console-automation","google_search_console-automation","u"],["Gorgias Automation","gorgias-automation","u"],["gosquared-automation","gosquared-automation","u"],["grafbase-automation","grafbase-automation","u"],["graphhopper-automation","graphhopper-automation","u"],["griptape-automation","griptape-automation","u"],["grist-automation","grist-automation","u"],["GroqCloud Automation","groqcloud-automation","u"],["Gumroad Automation","gumroad-automation","u"],["habitica-automation","habitica-automation","u"],["hackernews-automation","hackernews-automation","u"],["happy-scribe-automation","happy-scribe-automation","f"],["Harvest Automation","harvest-automation","f"],["hashnode-automation","hashnode-automation","f"],["helcim-automation","helcim-automation","f"],["helloleads-automation","helloleads-automation","f"],["helpwise-automation","helpwise-automation","f"],["here-automation","here-automation","f"],["HeyGen Automation","heygen-automation","f"],["heyreach-automation","heyreach-automation","f"],["heyzine-automation","heyzine-automation","f"],["highergov-automation","highergov-automation","u"],["highlevel-automation","highlevel-automation","u"],["honeybadger-automation","honeybadger-automation","u"],["honeyhive-automation","honeyhive-automation","u"],["hookdeck-automation","hookdeck-automation","u"],["hotspotsystem-automation","hotspotsystem-automation","u"],["html-to-image-automation","html-to-image-automation","u"],["humanitix-automation","humanitix-automation","u"],["humanloop-automation","humanloop-automation","u"],["Hunter Automation","hunter-automation","u"],["hypeauditor-automation","hypeauditor-automation","f"],["hyperbrowser-automation","hyperbrowser-automation","f"],["hyperise-automation","hyperise-automation","f"],["hystruct-automation","hystruct-automation","f"],["icims-talent-cloud-automation","icims-talent-cloud-automation","f"],["icypeas-automation","icypeas-automation","f"],["idea-scale-automation","idea-scale-automation","f"],["identitycheck-automation","identitycheck-automation","f"],["ignisign-automation","ignisign-automation","f"],["imagekit-io-automation","imagekit-io-automation","f"],["imgbb-automation","imgbb-automation","u"],["imgix-automation","imgix-automation","u"],["influxdb-cloud-automation","influxdb-cloud-automation","u"],["insighto-ai-automation","insighto-ai-automation","u"],["instacart-automation","instacart-automation","u"],["Instantly Automation","instantly-automation","u"],["intelliprint-automation","intelliprint-automation","u"],["interzoid-automation","interzoid-automation","u"],["ip2location-automation","ip2location-automation","u"],["ip2location-io-automation","ip2location-io-automation","u"],["ip2proxy-automation","ip2proxy-automation","f"],["ip2whois-automation","ip2whois-automation","f"],["ipdata-co-automation","ipdata-co-automation","f"],["ipinfo-io-automation","ipinfo-io-automation","f"],["iqair-airvisual-automation","iqair-airvisual-automation","f"],["jigsawstack-automation","jigsawstack-automation","f"],["jobnimbus-automation","jobnimbus-automation","f"],["Jotform Automation","jotform-automation","f"],["jumpcloud-automation","jumpcloud-automation","f"],["junglescout-automation","junglescout-automation","f"],["kadoa-automation","kadoa-automation","u"],["kaggle-automation","kaggle-automation","u"],["kaleido-automation","kaleido-automation","u"],["keap-automation","keap-automation","u"],["keen-io-automation","keen-io-automation","u"],["kickbox-automation","kickbox-automation","u"],["kit-automation","kit-automation","u"],["klipfolio-automation","klipfolio-automation","u"],["ko-fi-automation","ko-fi-automation","u"],["Kommo Automation","kommo-automation","u"],["kontent-ai-automation","kontent-ai-automation","u"],["kraken-io-automation","kraken-io-automation","u"],["l2s-automation","l2s-automation","u"],["labs64-netlicensing-automation","labs64-netlicensing-automation","u"],["landbot-automation","landbot-automation","u"],["langbase-automation","langbase-automation","u"],["lastpass-automation","lastpass-automation","u"],["LaunchDarkly Automation","launch-darkly-automation","u"],["launch_darkly-automation","launch_darkly-automation","u"],["leadfeeder-automation","leadfeeder-automation","u"],["leadoku-automation","leadoku-automation","f"],["leiga-automation","leiga-automation","f"],["Lemlist Automation","lemlist-automation","f"],["Lemon Squeezy Automation","lemon-squeezy-automation","f"],["lemon_squeezy-automation","lemon_squeezy-automation","f"],["lessonspace-automation","lessonspace-automation","f"],["Lever Automation","lever-automation","f"],["lever-sandbox-automation","lever-sandbox-automation","f"],["leverly-automation","leverly-automation","f"],["lexoffice-automation","lexoffice-automation","f"],["linguapop-automation","linguapop-automation","u"],["linkhut-automation","linkhut-automation","u"],["linkup-automation","linkup-automation","u"],["listclean-automation","listclean-automation","u"],["listennotes-automation","listennotes-automation","u"],["livesession-automation","livesession-automation","u"],["lmnt-automation","lmnt-automation","u"],["lodgify-automation","lodgify-automation","u"],["logo-dev-automation","logo-dev-automation","u"],["loomio-automation","loomio-automation","u"],["loyverse-automation","loyverse-automation","f"],["magnetic-automation","magnetic-automation","f"],["mailbluster-automation","mailbluster-automation","f"],["mailboxlayer-automation","mailboxlayer-automation","f"],["mailcheck-automation","mailcheck-automation","f"],["mailcoach-automation","mailcoach-automation","f"],["MailerLite Automation","mailerlite-automation","f"],["mailersend-automation","mailersend-automation","f"],["mails-so-automation","mails-so-automation","f"],["mailsoftly-automation","mailsoftly-automation","f"],["maintainx-automation","maintainx-automation","u"],["many-chat-automation","many-chat-automation","u"],["many_chat-automation","many_chat-automation","u"],["mapbox-automation","mapbox-automation","u"],["mapulus-automation","mapulus-automation","u"],["mboum-automation","mboum-automation","u"],["melo-automation","melo-automation","u"],["mem-automation","mem-automation","u"],["mem0-automation","mem0-automation","u"],["memberspot-automation","memberspot-automation","u"],["memberstack-automation","memberstack-automation","f"],["membervault-automation","membervault-automation","f"],["metaads-automation","metaads-automation","f"],["metaphor-automation","metaphor-automation","f"],["mezmo-automation","mezmo-automation","f"],["Microsoft Clarity Automation","microsoft-clarity-automation","f"],["microsoft-tenant-automation","microsoft-tenant-automation","f"],["microsoft_clarity-automation","microsoft_clarity-automation","f"],["minerstat-automation","minerstat-automation","f"],["missive-automation","missive-automation","f"],["Mistral AI Automation","mistral-ai-automation","u"],["mistral_ai-automation","mistral_ai-automation","u"],["mocean-automation","mocean-automation","u"],["moco-automation","moco-automation","u"],["modelry-automation","modelry-automation","u"],["moneybird-automation","moneybird-automation","u"],["moonclerk-automation","moonclerk-automation","u"],["moosend-automation","moosend-automation","u"],["mopinion-automation","mopinion-automation","u"],["more-trees-automation","more-trees-automation","u"],["moxie-automation","moxie-automation","u"],["moz-automation","moz-automation","u"],["msg91-automation","msg91-automation","u"],["mural-automation","mural-automation","u"],["mx-technologies-automation","mx-technologies-automation","u"],["mx-toolbox-automation","mx-toolbox-automation","u"],["nango-automation","nango-automation","u"],["nano-nets-automation","nano-nets-automation","u"],["nasa-automation","nasa-automation","u"],["nasdaq-automation","nasdaq-automation","u"],["ncscale-automation","ncscale-automation","f"],["needle-automation","needle-automation","f"],["Neon Automation","neon-automation","f"],["NetSuite Automation","netsuite-automation","f"],["neuronwriter-automation","neuronwriter-automation","f"],["neutrino-automation","neutrino-automation","f"],["neverbounce-automation","neverbounce-automation","f"],["New Relic Automation","new-relic-automation","f"],["news-api-automation","news-api-automation","f"],["new_relic-automation","new_relic-automation","f"],["nextdns-automation","nextdns-automation","u"],["ngrok-automation","ngrok-automation","u"],["ninox-automation","ninox-automation","u"],["nocrm-io-automation","nocrm-io-automation","u"],["npm-automation","npm-automation","u"],["ocr-web-service-automation","ocr-web-service-automation","u"],["ocrspace-automation","ocrspace-automation","u"],["Omnisend Automation","omnisend-automation","u"],["oncehub-automation","oncehub-automation","u"],["onedesk-automation","onedesk-automation","u"],["onepage-automation","onepage-automation","u"],["onesignal-rest-api-automation","onesignal-rest-api-automation","u"],["onesignal-user-auth-automation","onesignal-user-auth-automation","u"],["onesignal_rest_api-automation","onesignal_rest_api-automation","u"],["open-sea-automation","open-sea-automation","u"],["OpenAI Automation","openai-automation","u"],["opencage-automation","opencage-automation","u"],["opengraph-io-automation","opengraph-io-automation","u"],["openperplex-automation","openperplex-automation","u"],["openrouter-automation","openrouter-automation","u"],["openweather-api-automation","openweather-api-automation","f"],["optimoroute-automation","optimoroute-automation","f"],["owl-protocol-automation","owl-protocol-automation","f"],["page-x-automation","page-x-automation","f"],["PandaDoc Automation","pandadoc-automation","f"],["paradym-automation","paradym-automation","f"],["parallel-automation","parallel-automation","f"],["parma-automation","parma-automation","f"],["parsehub-automation","parsehub-automation","f"],["parsera-automation","parsera-automation","f"],["parseur-automation","parseur-automation","u"],["passcreator-automation","passcreator-automation","u"],["passslot-automation","passslot-automation","u"],["payhip-automation","payhip-automation","u"],["pdf-api-io-automation","pdf-api-io-automation","u"],["pdf-co-automation","pdf-co-automation","u"],["pdf4me-automation","pdf4me-automation","u"],["pdfless-automation","pdfless-automation","u"],["pdfmonkey-automation","pdfmonkey-automation","u"],["peopledatalabs-automation","peopledatalabs-automation","u"],["perigon-automation","perigon-automation","u"],["perplexityai-automation","perplexityai-automation","u"],["persistiq-automation","persistiq-automation","u"],["pexels-automation","pexels-automation","u"],["PhantomBuster Automation","phantombuster-automation","u"],["piggy-automation","piggy-automation","u"],["piloterr-automation","piloterr-automation","u"],["pilvio-automation","pilvio-automation","u"],["pingdom-automation","pingdom-automation","u"],["pipeline-crm-automation","pipeline-crm-automation","u"],["placekey-automation","placekey-automation","f"],["placid-automation","placid-automation","f"],["plain-automation","plain-automation","f"],["plasmic-automation","plasmic-automation","f"],["platerecognizer-automation","platerecognizer-automation","f"],["plisio-automation","plisio-automation","f"],["polygon-automation","polygon-automation","f"],["polygon-io-automation","polygon-io-automation","f"],["poptin-automation","poptin-automation","f"],["postgrid-automation","postgrid-automation","f"],["postgrid-verify-automation","postgrid-verify-automation","u"],["precoro-automation","precoro-automation","u"],["prerender-automation","prerender-automation","u"],["printautopilot-automation","printautopilot-automation","u"],["prisma-automation","prisma-automation","u"],["Prismic Automation","prismic-automation","u"],["process-street-automation","process-street-automation","u"],["procfu-automation","procfu-automation","u"],["Productboard Automation","productboard-automation","u"],["productlane-automation","productlane-automation","u"],["project-bubble-automation","project-bubble-automation","u"],["proofly-automation","proofly-automation","u"],["proxiedmail-automation","proxiedmail-automation","u"],["pushbullet-automation","pushbullet-automation","u"],["pushover-automation","pushover-automation","u"],["quaderno-automation","quaderno-automation","u"],["qualaroo-automation","qualaroo-automation","u"],["QuickBooks Automation","quickbooks-automation","u"],["radar-automation","radar-automation","u"],["rafflys-automation","rafflys-automation","u"],["ragic-automation","ragic-automation","f"],["raisely-automation","raisely-automation","f"],["Ramp Automation","ramp-automation","f"],["ravenseotools-automation","ravenseotools-automation","f"],["re-amaze-automation","re-amaze-automation","f"],["realphonevalidation-automation","realphonevalidation-automation","f"],["recallai-automation","recallai-automation","f"],["recruitee-automation","recruitee-automation","f"],["refiner-automation","refiner-automation","f"],["remarkety-automation","remarkety-automation","f"],["remote-retrieval-automation","remote-retrieval-automation","u"],["remove-bg-automation","remove-bg-automation","u"],["renderform-automation","renderform-automation","u"],["repairshopr-automation","repairshopr-automation","u"],["Replicate Automation","replicate-automation","u"],["reply-automation","reply-automation","u"],["reply-io-automation","reply-io-automation","u"],["resend-automation","resend-automation","u"],["respond-io-automation","respond-io-automation","u"],["retailed-automation","retailed-automation","u"],["retellai-automation","retellai-automation","u"],["retently-automation","retently-automation","u"],["rev-ai-automation","rev-ai-automation","u"],["revolt-automation","revolt-automation","u"],["RingCentral Automation","ring-central-automation","u"],["ring_central-automation","ring_central-automation","u"],["rippling-automation","rippling-automation","u"],["ritekit-automation","ritekit-automation","u"],["rkvst-automation","rkvst-automation","u"],["rocketlane-automation","rocketlane-automation","u"],["rootly-automation","rootly-automation","u"],["rosette-text-analytics-automation","rosette-text-analytics-automation","u"],["route4me-automation","route4me-automation","u"],["safetyculture-automation","safetyculture-automation","u"],["sage-automation","sage-automation","u"],["salesforce-marketing-cloud-automation","salesforce-marketing-cloud-automation","u"],["salesforce-service-cloud-automation","salesforce-service-cloud-automation","u"],["salesmate-automation","salesmate-automation","u"],["sap-successfactors-automation","sap-successfactors-automation","u"],["satismeter-automation","satismeter-automation","u"],["scrape-do-automation","scrape-do-automation","f"],["scrapegraph-ai-automation","scrapegraph-ai-automation","f"],["scrapfly-automation","scrapfly-automation","f"],["scrapingant-automation","scrapingant-automation","f"],["scrapingbee-automation","scrapingbee-automation","f"],["screenshot-fyi-automation","screenshot-fyi-automation","f"],["screenshotone-automation","screenshotone-automation","f"],["seat-geek-automation","seat-geek-automation","f"],["securitytrails-automation","securitytrails-automation","f"],["segmetrics-automation","segmetrics-automation","f"],["seismic-automation","seismic-automation","f"],["semanticscholar-automation","semanticscholar-automation","f"],["SEMrush Automation","semrush-automation","f"],["sendbird-ai-chabot-automation","sendbird-ai-chabot-automation","f"],["sendbird-automation","sendbird-automation","f"],["sendfox-automation","sendfox-automation","f"],["sendlane-automation","sendlane-automation","f"],["sendloop-automation","sendloop-automation","f"],["sendspark-automation","sendspark-automation","f"],["sensibo-automation","sensibo-automation","f"],["seqera-automation","seqera-automation","f"],["serpapi-automation","serpapi-automation","f"],["serpdog-automation","serpdog-automation","f"],["serply-automation","serply-automation","f"],["servicem8-automation","servicem8-automation","f"],["sevdesk-automation","sevdesk-automation","f"],["SharePoint Automation","share-point-automation","f"],["share_point-automation","share_point-automation","f"],["shipengine-automation","shipengine-automation","f"],["short-io-automation","short-io-automation","f"],["short-menu-automation","short-menu-automation","u"],["Shortcut Automation","shortcut-automation","u"],["shorten-rest-automation","shorten-rest-automation","u"],["shortpixel-automation","shortpixel-automation","u"],["shotstack-automation","shotstack-automation","u"],["sidetracker-automation","sidetracker-automation","u"],["signaturely-automation","signaturely-automation","u"],["signpath-automation","signpath-automation","u"],["signwell-automation","signwell-automation","u"],["similarweb-digitalrank-api-automation","similarweb-digitalrank-api-automation","u"],["similarweb_digitalrank_api-automation","similarweb_digitalrank_api-automation","f"],["simla-com-automation","simla-com-automation","f"],["simple-analytics-automation","simple-analytics-automation","f"],["simplesat-automation","simplesat-automation","f"],["sitespeakai-automation","sitespeakai-automation","f"],["skyfire-automation","skyfire-automation","f"],["slackbot-automation","slackbot-automation","f"],["smartproxy-automation","smartproxy-automation","f"],["smartrecruiters-automation","smartrecruiters-automation","f"],["sms-alert-automation","sms-alert-automation","f"],["smtp2go-automation","smtp2go-automation","f"],["smugmug-automation","smugmug-automation","f"],["Snowflake Automation","snowflake-automation","f"],["sourcegraph-automation","sourcegraph-automation","f"],["splitwise-automation","splitwise-automation","f"],["spoki-automation","spoki-automation","f"],["spondyr-automation","spondyr-automation","f"],["Spotify Automation","spotify-automation","f"],["spotlightr-automation","spotlightr-automation","f"],["sslmate-cert-spotter-api-automation","sslmate-cert-spotter-api-automation","f"],["stack-exchange-automation","stack-exchange-automation","u"],["stannp-automation","stannp-automation","u"],["starton-automation","starton-automation","u"],["statuscake-automation","statuscake-automation","u"],["storeganise-automation","storeganise-automation","u"],["storerocket-automation","storerocket-automation","u"],["stormglass-io-automation","stormglass-io-automation","u"],["strava-automation","strava-automation","u"],["streamtime-automation","streamtime-automation","u"],["supadata-automation","supadata-automation","u"],["superchat-automation","superchat-automation","f"],["supportbee-automation","supportbee-automation","f"],["supportivekoala-automation","supportivekoala-automation","f"],["SurveyMonkey Automation","survey-monkey-automation","f"],["survey_monkey-automation","survey_monkey-automation","f"],["svix-automation","svix-automation","f"],["sympla-automation","sympla-automation","f"],["synthflow-ai-automation","synthflow-ai-automation","f"],["taggun-automation","taggun-automation","f"],["talenthr-automation","talenthr-automation","f"],["tally-automation","tally-automation","u"],["tapfiliate-automation","tapfiliate-automation","u"],["tapform-automation","tapform-automation","f"],["tavily-automation","tavily-automation","u"],["taxjar-automation","taxjar-automation","u"],["teamcamp-automation","teamcamp-automation","u"],["telnyx-automation","telnyx-automation","u"],["teltel-automation","teltel-automation","f"],["templated-automation","templated-automation","u"],["test-app-automation","test-app-automation","u"],["text-to-pdf-automation","text-to-pdf-automation","f"],["textcortex-automation","textcortex-automation","f"],["textit-automation","textit-automation","f"],["textrazor-automation","textrazor-automation","f"],["thanks-io-automation","thanks-io-automation","f"],["the-odds-api-automation","the-odds-api-automation","f"],["ticketmaster-automation","ticketmaster-automation","f"],["ticktick-automation","ticktick-automation","f"],["timecamp-automation","timecamp-automation","f"],["timekit-automation","timekit-automation","f"],["timelinesai-automation","timelinesai-automation","u"],["timelink-automation","timelink-automation","u"],["timely-automation","timely-automation","u"],["tinyurl-automation","tinyurl-automation","u"],["tisane-automation","tisane-automation","u"],["Toggl Automation","toggl-automation","u"],["token-metrics-automation","token-metrics-automation","u"],["tomba-automation","tomba-automation","f"],["tomtom-automation","tomtom-automation","f"],["toneden-automation","toneden-automation","f"],["tpscheck-automation","tpscheck-automation","u"],["triggercmd-automation","triggercmd-automation","u"],["tripadvisor-content-api-automation","tripadvisor-content-api-automation","u"],["turbot-pipes-automation","turbot-pipes-automation","f"],["turso-automation","turso-automation","f"],["twelve-data-automation","twelve-data-automation","f"],["twitch-automation","twitch-automation","f"],["twocaptcha-automation","twocaptcha-automation","f"],["typefully-automation","typefully-automation","f"],["typless-automation","typless-automation","f"],["u301-automation","u301-automation","u"],["unione-automation","unione-automation","u"],["updown-io-automation","updown-io-automation","u"],["Uploadcare Automation","uploadcare-automation","u"],["uptimerobot-automation","uptimerobot-automation","u"],["userlist-automation","userlist-automation","u"],["v0-automation","v0-automation","u"],["venly-automation","venly-automation","u"],["veo-automation","veo-automation","u"],["verifiedemail-automation","verifiedemail-automation","u"],["veriphone-automation","veriphone-automation","u"],["vero-automation","vero-automation","u"],["vestaboard-automation","vestaboard-automation","u"],["virustotal-automation","virustotal-automation","u"],["visme-automation","visme-automation","u"],["waboxapp-automation","waboxapp-automation","u"],["wachete-automation","wachete-automation","u"],["waiverfile-automation","waiverfile-automation","u"],["wakatime-automation","wakatime-automation","u"],["wati-automation","wati-automation","u"],["Wave Accounting Automation","wave-accounting-automation","f"],["wave_accounting-automation","wave_accounting-automation","f"],["weathermap-automation","weathermap-automation","f"],["Webex Automation","webex-automation","f"],["webscraping-ai-automation","webscraping-ai-automation","f"],["webvizio-automation","webvizio-automation","f"],["whautomate-automation","whautomate-automation","f"],["winston-ai-automation","winston-ai-automation","f"],["wit-ai-automation","wit-ai-automation","f"],["wiz-automation","wiz-automation","f"],["wolfram-alpha-api-automation","wolfram-alpha-api-automation","u"],["woodpecker-co-automation","woodpecker-co-automation","u"],["workable-automation","workable-automation","u"],["Workday Automation","workday-automation","u"],["workiom-automation","workiom-automation","u"],["worksnaps-automation","worksnaps-automation","u"],["writer-automation","writer-automation","u"],["Xero Automation","xero-automation","u"],["y-gy-automation","y-gy-automation","u"],["yandex-automation","yandex-automation","u"],["yelp-automation","yelp-automation","u"],["ynab-automation","ynab-automation","u"],["yousearch-automation","yousearch-automation","u"],["zenrows-automation","zenrows-automation","u"],["zenserp-automation","zenserp-automation","u"],["zeplin-automation","zeplin-automation","u"],["zerobounce-automation","zerobounce-automation","u"],["zoho-automation","zoho-automation","u"],["zoho-bigin-automation","zoho-bigin-automation","u"],["Zoho Books Automation","zoho-books-automation","u"],["Zoho Desk Automation","zoho-desk-automation","f"],["zoho-inventory-automation","zoho-inventory-automation","f"],["zoho-invoice-automation","zoho-invoice-automation","f"],["zoho-mail-automation","zoho-mail-automation","f"],["zoho_bigin-automation","zoho_bigin-automation","f"],["zoho_books-automation","zoho_books-automation","f"],["zoho_desk-automation","zoho_desk-automation","f"],["zoho_inventory-automation","zoho_inventory-automation","f"],["zoho_invoice-automation","zoho_invoice-automation","f"],["zoho_mail-automation","zoho_mail-automation","f"],["zoominfo-automation","zoominfo-automation","f"],["zylvie-automation","zylvie-automation","f"],["zyte-api-automation","zyte-api-automation","f"]]</script>
+<script>
+(function () {
+  'use strict';
+
+  var TR = {"skip":"İçeriğe geç","topLeft":"SkillHub Daily Upload · açık bir kayıt defteri","topRight":"832 katalog kaydı · 487 yüklendi · 345 başarısız · 0 bekliyor","brandSub":"Gumroad defteri · GitHub Actions","navLedger":"Defter","navCatalog":"Katalog","navHow":"Nasıl çalışır","navRun":"Çalıştır","navFaq":"SSS","langAria":"Switch to English","heroEyebrow":"Gumroad · Node.js · GitHub Actions","heroTitle":"Günde on beceri. <em>Her çalışma kayda geçer.<\/em>","heroLede":"Tek dosyalık bir Node.js yükleyicisi MCP becerilerini Gumroad'da onarlı gruplar hâlinde listeler, istekler arasında bekler ve her beceriden sonra defteri depoya işler — böylece bir sonraki çalışma tam olarak nerede kaldığını bilir.","heroBtn1":"832 kayıtlık kataloğa göz at","heroBtn2":"Kaynak kodunu oku","heroLink":"Bir çalışmanın nasıl işlediğini gör","fact1":"katalog kaydı","fact2":"grupsal sınır","fact3":"istekler arası bekleme","fact4":"çalışma zamanı bağımlılığı","stamp1":"KUYRUK","stamp2":"BOŞALDI","lcDate":"Anlık görüntü · son çalışma 8 Ağu 2026","lcTotal":"katalog kaydı","lcU":"Yüklendi","lcF":"Başarısız","lcP":"Bekliyor","lcFoot1":"832 katalog kaydının tamamı hesaba katıldı. Yüklenen bir kayıt olan <code>TestA<\/code> katalogda yok — ham defterde 488 yüklenmiş ad bulunuyor.","lcFoot2":"Son çalışma: 2026-08-08T10:19:33.110Z","stripL1":"Katalog","stripS1":"832 beceri; her birinin adı ve açıklaması var","stripL2":"Defter","stripS2":"uploaded, failed ve lastRun — her beceriden sonra işlenir","stripL3":"Zamanlama","stripS3":"Günlük Gumroad Upload iş akışı; elle de başlatılabilir","demoEyebrow":"Defter, canlı","demoTitle":"Kuyruk boş. Araç bunu açıkça söylüyor.","demoLede":"Gerçek katalog ve defterle kaydedildi. <code>--status<\/code> dosyaları okur, <code>--dry-run<\/code> gerçek bir çalışmanın ne yapacağını bildirir; boşalmış kuyrukta Gumroad'a hiç çağrı yapılmadan çıkılır.","demoCap":"demo.gif — <code>npm run status<\/code> ve <code>npm run dry-run<\/code> komutlarının gerçek çıktısı, terminal hızında oynatıldı. Ağ çağrısı yok.","dn1h":"Tek katalog, tek kuyruk","dn1p":"832 beceri <code>skills-index.json<\/code> içinde yaşar. Bir beceri yalnızca ne <code>uploaded<\/code> ne de <code>failed<\/code> listesindeyse bekliyordur.","dn2h":"Salt okuma kontrolleri asla yazmaz","dn2p":"İki mod da <code>upload-progress.json<\/code> dosyasını bayt bayt değiştirmeden bırakır. Bu, test paketiyle güvence altında.","dn3h":"Boşaldıysa gerçekten boşaldı","dn3p":"Bekleyen 0 ise yükleyici hiçbir şey yapılmayacağını bildiren bir satır basar ve tek bir istek bile açmadan çıkar. Başarısız bir beceri yeniden denenene kadar zamanlanmış çalışmalar sessiz kalır.","catEyebrow":"Katalog","catTitle":"832 becerinin tamamı, gerçek defter durumlarıyla.","catLede":"Aşağıdaki her satır <code>skills-index.json<\/code> içindeki gerçek bir kayıt ve <code>upload-progress.json<\/code> ile eşleştirildi. Ada göre arayın, duruma göre süzün; sayıları kendiniz doğrulamak için ham dosyaları açın.","catSearchLabel":"Katalogda ara","catPlaceholder":"Ada veya klasöre göre ara…","fAll":"Tümü","fU":"Yüklendi","fF":"Başarısız","fP":"Bekliyor","colSkill":"Beceri · görünen ad / klasör","colStatus":"Defter durumu","emptyTitle":"Bu aramayla eşleşen beceri yok.","emptyBody":"Adın veya klasörün daha kısa bir parçasını deneyin.","emptyBtn":"Aramayı ve süzgeçleri temizle","catFoot1":"Durum açıklaması: <strong>Yüklendi<\/strong> yüklenen defterde, <strong>Başarısız<\/strong> başarısız defterinde, <strong>Bekliyor<\/strong> ikisinde de değil. Şu anda bekleyen sayısı 0.","moreBtn":"48 tane daha göster","catFoot2":"Yüklenen bir ad olan <code>TestA<\/code>'nın katalogda karşılığı yok, bu yüzden yukarıdaki hiçbir satırda görünmüyor. <a href=\"https://github.com/muhammertasci11/skillhub-daily-upload/blob/main/upload-progress.json\">Ham defteri kontrol edin<\/a>.","howEyebrow":"Bir çalışma nasıl işler","howTitle":"Bir cron satırından işlenmiş deftere.","howLede":"Beş adım; sunucu yok, veritabanı yok. Tek durum deposu deponun kendisi, tek saat ise bir GitHub Actions iş akışı.","s1time":"Her gün 10:00 UTC","s1h":"Saat çalıyor","s1p":"GitHub Actions zamanlanmış iş akışını tetikler; ya da workflow_dispatch ile elle başlatırsınız.","s2time":"Checkout · Node 20","s2h":"İki dosyayı oku","s2p":"Betik kataloğu ve defteri yükler, ardından ne uploaded ne failed içinde olan en fazla on kaydı seçer.","s3time":"Tek tek","s3h":"Gumroad'a gönder","s3p":"Her beceri tek bir form kodlu istek olur: jeton, ad, fiyat ve açıklama. Her çağrı 30 saniyelik zaman aşımıyla korunur.","s4time":"Her beceriden sonra","s4h":"Defteri yaz","s4p":"Başarı klasör adını uploaded'a, hata failed'a ekler. JSON hemen kaydedilir, ardından betik 1,5 saniye bekler.","s5time":"Yalnızca değiştiyse","s5h":"İlerlemeyi işle","s5p":"Defter değiştiyse iş akışı onu “Update upload progress [skip ci]” iletisiyle işler; böylece yarının çalışması yeni durumu okur.","traceKicker":"Bekleyen beceri varken bir çalışmanın görünümü","traceTitle":"Günlük çıktısı böyle görünür","traceCap":"Örnek günlük; daily-uploader.js içindeki satır biçimlerinin aynısını kullanır. URL'ler ve beceri adları yer tutucudur; gerçek çalışma Gumroad'un döndürdüğü kısa URL'yi saklar.","guardKicker":"Yerleşik sınırlar, açıkça","guardTitle":"Betiğin yaptıkları — ve yapmadıkları","g1s":"Boşalmış kuyruk bedavadır","g1t":"Bekleyen beceri yoksa yükleyici bir no-op satırı basar ve hiçbir HTTP isteği oluşturulmadan döner.","g2s":"Hatalar grubu durdurmaz","g2t":"Reddedilen veya zaman aşımına uğrayan beceri failed'a düşer, döngü devam eder. Hata metni iş günlüğüne gider, JSON'a değil.","g3s":"Yeniden deneme döngüsü yok","g3t":"Başarısız kayıtlar otomatik olarak yeniden denenmez. Birini yeniden denemek için klasör adını failed dizisinden çıkarın; sonraki çalışma onu yeniden alır.","g4s":"Çökmede olası yinelenme","g4t":"Süreç, Gumroad ürünü kabul ettikten sonra ama defter kaydedilmeden önce ölürse sonraki çalışma o beceriyi yeniden deneyebilir. Idempotency anahtarı yoktur.","g5s":"Zamanlamanın sahibi GitHub","g5t":"Zamanlanmış çalışmalar geç başlayabilir ve GitHub 60 gün etkinlik olmayan depolarda zamanlamaları devre dışı bırakır. Elle workflow_dispatch yine çalışır.","runEyebrow":"Kendiniz çalıştırın","runTitle":"İki dosya, tek betik, derleme adımı yok.","runLede":"Defteri inceleyin, sıradaki grubu önizleyin, testleri çalıştırın — hiçbiri için Gumroad jetonu gerekmez. Gerçek yükleme için Node.js 18 veya üstü ve ürün yazma izinli bir Gumroad erişim jetonu gerekir.","copy":"Kopyala","rc1k":"Çalışma zamanı","rc1h":"Yalnızca yerleşikler","rc1p":"Yükleyici <code>fs<\/code>, <code>path<\/code>, <code>https<\/code> ve <code>URLSearchParams<\/code> kullanır. <code>package.json<\/code> sıfır bağımlılık bildirir; kurulacak veya denetlenecek bir şey yoktur.","rc2k":"Jeton yönetimi","rc2h":"Asla koda gömülmez","rc2p":"Yerelde jeton argümanla verilir; Actions'ta <code>GUMROAD_ACCESS_TOKEN<\/code> depo sırrından gelir. Betik onu yalnızca <code>api.gumroad.com<\/code> adresine giden POST gövdesinde gönderir.","rc3k":"İstek alanları","rc3h":"Tek yükleme ne gönderir","anatomyNote":"<code>price=700<\/code> Gumroad'un küçük birim fiyatıdır, yani 7,00 ABD doları. Bir yanıt yalnızca <code>success: true<\/code> ve bir <code>product.short_url<\/code> içeren geçerli JSON olarak ayrıştırılırsa başarı sayılır; iş günlüğünde onay işaretinden sonra yazılan URL budur. Güncel anlık görüntüde 832 katalog kaydının tamamının açıklaması dolu.","galEyebrow":"Terminalden yakalandı","galTitle":"Maket değil, gerçek çıktı.","galLede":"İki kare de gerçek 832 kayıtlık katalog ve defterle, depodaki <code>98d8592<\/code> sürümünden yakalandı. Büyütmek için bir kareye dokunun.","gal1cap":"Katalog, yüklenen, başarısız, bekleyen, son çalışma — ayrıca katalog dışı TestA notu ve yeniden deneme ipucu.","gal2cap":"Sıradaki grup önizlemesi. Bekleyen kayıt yokken bunu söyler ve API çağrısı yapılmayacağını doğrular.","faqEyebrow":"Sorular, yanıtlarıyla","faqTitle":"Üzerine güvenmeden önce ince ayrıntılar.","faqLede":"Buradaki her şey 30 Aralık 2026 itibarıyla herkese açık depodaki kodu ve veriyi anlatır.","q1":"Şu anda beceri yüklüyor mu?","a1":"Hayır. Kuyruk boş: 832 katalog kaydının 0'ı bekliyor; bu yüzden zamanlanmış bir çalışma no-op mesajı basar ve hiçbir API çağrısı yapmaz. Başarısız bir kayıt <code>failed<\/code> listesinden çıkarılana veya kataloğa defter kaydı olmayan yeni bir giriş eklenene kadar böyle kalır.","q2":"Neden 345 kayıt beklemek yerine başarısız?","a2":"Katalogda <code>uploaded<\/code> içinde olmayan her giriş <code>failed<\/code> içinde kayıtlıdır. Yükleyici başarısız becerileri kendi kendine yeniden denemez, bu yüzden kuyruk boştur. Yalnızca klasör adı saklanır — o denemenin hata mesajı iş günlüğünde kaldı ve <code>upload-progress.json<\/code> içinde tutulmuyor.","a2b":"Birini yeniden denemek için klasör adını <code>failed<\/code> listesinden çıkarın. Sonraki çalışma onu bekleyen sayar ve katalog sırasıyla, en fazla onar onar alır.","q3":"Durum çıktısındaki TestA notu nedir?","a3":"<code>upload-progress.json<\/code>, <code>uploaded<\/code> altında 488 ad listeler; ancak bunların yalnızca 487'si <code>skills-index.json<\/code> içinde var. Fazladan ad <code>TestA<\/code>. CLI, durumu katalog içinde sayar (487) ve katalog dışı kaydı ayrıca bildirir; böylece sayılar yine 832'ye tamamlanır.","q4":"İş akışı gerçekten her gün 10:00'da mı çalışıyor?","a4":"Cron ifadesi UTC ile <code>0 10 * * *<\/code> ve GitHub Actions zamanlanmış işleri belirtilen saatten geç başlatabilir. GitHub ayrıca 60 gün etkinlik olmayan depolarda zamanlanmış iş akışlarını devre dışı bırakır ve iş akışı yalnızca etkin olduğunda çalışır. <code>workflow_dispatch<\/code> ile her zaman elle başlatılabilir.","q5":"Başarısız olan her şeyi nasıl yeniden denerim?","a5":"<code>upload-progress.json<\/code> içinde <code>\"failed\": []<\/code> yapın ve zamanlamanın çalışmasını bekleyin ya da iş akışını elle tetikleyin. 345 girişin tamamı bekleyen olur ve yükleyici her çalışmada onar ilerler. Toplu yeniden deneme bayrağı yoktur; denetim dosyası defterin kendisidir.","q6":"Bir beceri iki kez yüklenebilir mi?","a6":"Evet, tek bir dar durumda: Gumroad bir ürünü kabul eder ama süreç <code>saveProgress<\/code> güncellenmiş defteri yazmadan önce durursa beceri bekleyen kalır ve sonraki çalışma onu yeniden gönderir. Betik idempotency anahtarı göndermez ve mevcut ürün listesini denetlemez. 1,5 saniyelik bekleme ve her beceriden sonra kayıt bu aralığı küçültür, sıfırlamaz.","q7":"Yükleyici Gumroad'a ne gönderiyor?","a7":"<code>https://api.gumroad.com/v2/products<\/code> adresine dört alanlı form kodlu bir <code>POST<\/code>: <code>access_token<\/code>, <code>name<\/code> (<code>MCP Skill: &lt;name&gt;<\/code>), <code>price<\/code> (<code>700<\/code>, yani 7,00 ABD doları) ve <code>description<\/code> (katalog açıklaması). Bir istek yalnızca JSON yanıtında <code>success: true<\/code> ve <code>product.short_url<\/code> varsa başarılı olur.","q8":"Başka bir kataloğa veya fiyata yöneltebilir miyim?","a8":"Dosya yolları betiğin yanında sabittir: <code>skills-index.json<\/code> bir <code>{ dirName, name, desc }<\/code> nesneleri dizisi, <code>upload-progress.json<\/code> ise <code>uploaded<\/code>, <code>failed<\/code> ve <code>lastRun<\/code> alanlı bir nesnedir. Grup sınırı (<code>DAILY_LIMIT = 10<\/code>), fiyat (<code>PRODUCT_PRICE = '700'<\/code>) ve Gumroad uç noktası <code>daily-uploader.js<\/code> içinde sabittir, komut satırı seçeneği değildir. Bunları değiştirmek bir kod değişikliğidir ve ardından test paketi çalıştırılmalıdır.","footText":"Küçük ve dürüst bir toplu yükleyici: tek katalog dosyası, tek defter dosyası, tek zamanlanmış iş akışı. Bu sayfadaki her sayının kaynağı herkese açık depodur.","footRepo":"Depo","footReadme":"README","footCatalog":"Katalog JSON","footLedger":"Defter JSON","footAuthor":"Geliştirici","footBase1":"Anlık görüntü 30 Ara 2026 · veri main dalında","footBase2":"MIT Lisansı · Muhammer Taşçı tarafından geliştirildi","lbClose":"Görüntüleyiciyi kapat","lbPrev":"Önceki ekran görüntüsü","lbNext":"Sonraki ekran görüntüsü"};
+  var entries = JSON.parse(document.getElementById('catalog-data').textContent);
+  var LANG_KEY = 'skillhub-lang';
+  var lang = 'en';
+
+  var EN_TITLE = 'SkillHub Daily Upload — a Gumroad catalog ledger on a schedule';
+  var TR_TITLE = 'SkillHub Daily Upload — Gumroad kataloğu için zamanlanmış defter';
+  var EN_DESC = document.querySelector('meta[name="description"]').getAttribute('content');
+  var EN_EMPTY_TITLE = 'No skills match that search.';
+  var EN_EMPTY_BODY = 'Try a shorter fragment of the name or folder.';
+  var TR_DESC = 'MCP becerilerini Gumroad\'da onarlı gruplar hâlinde listeleyen ve ilerlemeyi depoya işleyen Node.js yükleyicisi ile GitHub Actions zamanlaması. 832 katalog kaydı: 487 yüklendi, 345 başarısız, 0 bekliyor.';
+
+  var DYNAMIC = {
+    en: {
+      statusU: 'Uploaded', statusF: 'Failed', statusP: 'Pending',
+      allSummary: function (shown, total) { return 'Showing ' + shown + ' of ' + total + ' entries'; },
+      matchSummary: function (shown, total) { return 'Showing ' + shown + ' of ' + total + ' matching entries'; },
+      emptySummary: 'No entries match · 0 shown',
+      more: function (n) { return 'Show ' + n + ' more'; },
+      pendingEmptyTitle: 'Nothing is pending.',
+      pendingEmptyBody: 'All 832 catalog entries are already recorded as uploaded or failed.',
+      copyDone: 'Copied ✓',
+      summarySuffix: ' · status from upload-progress.json',
+      summarySuffixMatch: ' · filtered view'
+    },
+    tr: {
+      statusU: 'Yüklendi', statusF: 'Başarısız', statusP: 'Bekliyor',
+      allSummary: function (shown, total) { return total + ' kayıttan ' + shown + ' tanesi gösteriliyor'; },
+      matchSummary: function (shown, total) { return total + ' eşleşen kayıttan ' + shown + ' tanesi gösteriliyor'; },
+      emptySummary: 'Eşleşen kayıt yok · 0 gösteriliyor',
+      more: function (n) { return n + ' tane daha göster'; },
+      pendingEmptyTitle: 'Bekleyen bir şey yok.',
+      pendingEmptyBody: '832 katalog kaydının tamamı zaten yüklendi veya başarısız olarak kayıtlı.',
+      copyDone: 'Kopyalandı ✓',
+      summarySuffix: ' · durum upload-progress.json dosyasından',
+      summarySuffixMatch: ' · süzülmüş görünüm'
+    }
+  };
+
+  function t(key) {
+    return lang === 'tr' && TR[key] != null ? TR[key] : null;
+  }
+  function d() { return DYNAMIC[lang]; }
+
+  // Cache the English source of every translatable attribute or element.
+  var textNodes = Array.prototype.map.call(document.querySelectorAll('[data-t]'), function (el) {
+    return {
+      el: el,
+      key: el.getAttribute('data-t'),
+      html: el.hasAttribute('data-t-html'),
+      en: el.hasAttribute('data-t-html') ? el.innerHTML : el.textContent
+    };
+  });
+  var ariaNodes = Array.prototype.map.call(document.querySelectorAll('[data-t-a]'), function (el) {
+    return { el: el, key: el.getAttribute('data-t-a'), en: el.getAttribute('aria-label') };
+  });
+  var placeNodes = Array.prototype.map.call(document.querySelectorAll('[data-t-placeholder]'), function (el) {
+    return { el: el, key: el.getAttribute('data-t-placeholder'), en: el.getAttribute('placeholder') };
+  });
+
+  // ---------- Catalog ----------
+  var listEl = document.getElementById('catList');
+  var emptyEl = document.getElementById('catEmpty');
+  var emptyTitleEl = emptyEl.querySelector('strong');
+  var emptyBodyEl = emptyEl.querySelector('span');
+  var summaryEl = document.getElementById('catSummary');
+  var searchEl = document.getElementById('catSearch');
+  var clearEl = document.getElementById('catClear');
+  var moreEl = document.getElementById('catMore');
+  var resetEl = document.getElementById('catReset');
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+
+  var state = { filter: 'all', query: '', shown: 24 };
+  var PAGE = 48;
+
+  var STATUS_TEXT = {
+    u: function () { return d().statusU; },
+    f: function () { return d().statusF; },
+    p: function () { return d().statusP; }
+  };
+
+  function filteredEntries() {
+    var q = state.query.trim().toLowerCase();
+    return entries.filter(function (e) {
+      if (state.filter !== 'all' && e[2] !== state.filter) return false;
+      if (!q) return true;
+      return e[0].toLowerCase().indexOf(q) !== -1 || e[1].toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderCatalog() {
+    var matched = filteredEntries();
+    var total = matched.length;
+    var shown = Math.min(state.shown, total);
+    var frag = document.createDocumentFragment();
+
+    for (var i = 0; i < shown; i++) {
+      var e = matched[i];
+      var li = document.createElement('li');
+      li.className = 'cat-row';
+      li.setAttribute('data-status', e[2]);
+
+      var name = document.createElement('div');
+      name.className = 'cat-name';
+      var strong = document.createElement('strong');
+      strong.textContent = e[0];
+      name.appendChild(strong);
+      if (e[1] !== e[0]) {
+        var sub = document.createElement('span');
+        sub.textContent = 'dirName · ' + e[1];
+        name.appendChild(sub);
+      }
+
+      var status = document.createElement('span');
+      status.className = 'cat-status ' + e[2];
+      var dot = document.createElement('span');
+      dot.className = 'fdot';
+      dot.setAttribute('aria-hidden', 'true');
+      status.appendChild(dot);
+      status.appendChild(document.createTextNode(STATUS_TEXT[e[2]]()));
+
+      li.appendChild(name);
+      li.appendChild(status);
+      frag.appendChild(li);
+    }
+
+    listEl.textContent = '';
+    listEl.appendChild(frag);
+    listEl.hidden = total === 0;
+    emptyEl.hidden = total !== 0;
+
+    var filtering = state.filter !== 'all' || state.query.trim() !== '';
+    if (total === 0) {
+      summaryEl.textContent = d().emptySummary;
+      var pendingOnly = state.filter === 'p' && state.query.trim() === '';
+      emptyTitleEl.textContent = pendingOnly ? d().pendingEmptyTitle : (lang === 'tr' && t('emptyTitle') ? t('emptyTitle') : EN_EMPTY_TITLE);
+      emptyBodyEl.textContent = pendingOnly ? d().pendingEmptyBody : (lang === 'tr' && t('emptyBody') ? t('emptyBody') : EN_EMPTY_BODY);
+    } else {
+      summaryEl.textContent = (filtering ? d().matchSummary(shown, total) : d().allSummary(shown, total)) +
+        (filtering ? d().summarySuffixMatch : d().summarySuffix);
+    }
+
+    var remaining = total - shown;
+    if (remaining > 0) {
+      moreEl.hidden = false;
+      moreEl.textContent = d().more(Math.min(PAGE, remaining));
+    } else {
+      moreEl.hidden = true;
+    }
+    clearEl.hidden = state.query.length === 0;
+
+    filterBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === state.filter ? 'true' : 'false');
+    });
+  }
+
+  function resetCatalog() {
+    state.filter = 'all';
+    state.query = '';
+    state.shown = 24;
+    searchEl.value = '';
+    renderCatalog();
+  }
+
+  searchEl.addEventListener('input', function () {
+    state.query = searchEl.value;
+    state.shown = 24;
+    renderCatalog();
+  });
+  clearEl.addEventListener('click', function () {
+    searchEl.value = '';
+    state.query = '';
+    state.shown = 24;
+    renderCatalog();
+    searchEl.focus();
+  });
+  resetEl.addEventListener('click', function () {
+    resetCatalog();
+    searchEl.focus();
+  });
+  moreEl.addEventListener('click', function () {
+    state.shown += PAGE;
+    renderCatalog();
+    // Keep keyboard focus on the button if it is still rendered.
+    if (!moreEl.hidden) moreEl.focus();
+  });
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.filter = btn.getAttribute('data-filter');
+      state.shown = 24;
+      renderCatalog();
+    });
+  });
+
+  // ---------- Copy buttons ----------
+  var copyTimer = null;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var src = document.getElementById(btn.getAttribute('data-copy'));
+      if (!src) return;
+      var text = src.innerText.replace(/\u00a0/g, ' ');
+      var label = btn.querySelector('[data-t]');
+
+      function done() {
+        if (!label) return;
+        label.textContent = d().copyDone;
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          label.textContent = lang === 'tr' && t('copy') ? t('copy') : label.getAttribute('data-en') || 'Copy';
+        }, 1800);
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+  // Remember the English label for copy buttons after caching text nodes.
+  textNodes.forEach(function (n) {
+    if (n.key === 'copy') n.el.setAttribute('data-en', n.en);
+  });
+
+  // ---------- Lightbox ----------
+  var SHOTS = [
+    { src: 'shots/status-terminal.png', altEn: 'Terminal showing npm run status: Catalog 832 skills, Uploaded 487 in catalog (488 progress records), Failed 345, Pending 0, Last run 2026-08-08T10:19:33.110Z, and a note that TestA is not in the catalog.', altTr: 'npm run status çıktısı: Katalog 832 beceri, Yüklenen 487 (488 ilerleme kaydı), Başarısız 345, Bekleyen 0, Son çalışma 2026-08-08T10:19:33.110Z ve TestA notu.', cap: 'gal1cap' },
+    { src: 'shots/dryrun-terminal.png', altEn: 'Terminal showing npm run dry-run: Catalog 832 skills, uploaded 487, failed 345, pending 0, and the message that nothing is pending and a real run would exit without calling the Gumroad API.', altTr: 'npm run dry-run çıktısı: Katalog 832 beceri, yüklenen 487, başarısız 345, bekleyen 0 ve bekleyen bir şey olmadığı, gerçek çalışmanın Gumroad API çağrısı yapmadan çıkacağı mesajı.', cap: 'gal2cap' }
+  ];
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  var lbClose = document.getElementById('lbClose');
+  var lbPrev = document.getElementById('lbPrev');
+  var lbNext = document.getElementById('lbNext');
+  var lbIndex = 0;
+  var lastFocus = null;
+
+  function lbAlt(i) { return lang === 'tr' ? SHOTS[i].altTr : SHOTS[i].altEn; }
+  function lbText(i) {
+    var k = SHOTS[i].cap;
+    return lang === 'tr' && t(k) ? t(k) : (textNodes.filter(function (n) { return n.key === k; })[0] || {}).en || '';
+  }
+  function showShot(i) {
+    lbIndex = (i + SHOTS.length) % SHOTS.length;
+    lbImg.src = SHOTS[lbIndex].src;
+    lbImg.alt = lbAlt(lbIndex);
+    lbCap.textContent = lbText(lbIndex);
+  }
+  function openLightbox(i, opener) {
+    lastFocus = opener || document.activeElement;
+    showShot(i);
+    lb.hidden = false;
+    document.body.classList.add('lb-open');
+    lbClose.focus();
+  }
+  function closeLightbox() {
+    lb.hidden = true;
+    document.body.classList.remove('lb-open');
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-shot]'), function (btn) {
+    btn.addEventListener('click', function () {
+      openLightbox(parseInt(btn.getAttribute('data-shot'), 10), btn);
+    });
+  });
+  lbClose.addEventListener('click', closeLightbox);
+  lbPrev.addEventListener('click', function () { showShot(lbIndex - 1); });
+  lbNext.addEventListener('click', function () { showShot(lbIndex + 1); });
+  lb.addEventListener('click', function (ev) {
+    if (ev.target === lb) closeLightbox();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (lb.hidden) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); closeLightbox(); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); showShot(lbIndex - 1); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); showShot(lbIndex + 1); }
+    else if (ev.key === 'Tab') {
+      var focusables = [lbClose, lbPrev, lbNext];
+      var idx = focusables.indexOf(document.activeElement);
+      if (ev.shiftKey && idx <= 0) { ev.preventDefault(); focusables[focusables.length - 1].focus(); }
+      else if (!ev.shiftKey && idx === focusables.length - 1) { ev.preventDefault(); focusables[0].focus(); }
+    }
+  });
+
+  // ---------- Language ----------
+  var langBtn = document.getElementById('langBtn');
+  var metaDesc = document.querySelector('meta[name="description"]');
+
+  function applyLang(next) {
+    lang = next === 'tr' ? 'tr' : 'en';
+    document.documentElement.lang = lang;
+    document.title = lang === 'tr' ? TR_TITLE : EN_TITLE;
+    metaDesc.setAttribute('content', lang === 'tr' ? TR_DESC : EN_DESC);
+
+    textNodes.forEach(function (n) {
+      var tr = t(n.key);
+      if (lang === 'tr' && tr != null) {
+        if (n.html) n.el.innerHTML = tr; else n.el.textContent = tr;
+      } else {
+        if (n.html) n.el.innerHTML = n.en; else n.el.textContent = n.en;
+      }
+    });
+    ariaNodes.forEach(function (n) {
+      var tr = t(n.key);
+      n.el.setAttribute('aria-label', lang === 'tr' && tr != null ? tr : n.en);
+    });
+    placeNodes.forEach(function (n) {
+      var tr = t(n.key);
+      n.el.setAttribute('placeholder', lang === 'tr' && tr != null ? tr : n.en);
+    });
+
+    // The button shows the language you would switch to.
+    langBtn.textContent = lang === 'tr' ? 'EN' : 'TR';
+    if (!lb.hidden) showShot(lbIndex);
+    renderCatalog();
+  }
+
+  langBtn.addEventListener('click', function () {
+    var next = lang === 'tr' ? 'en' : 'tr';
+    try { localStorage.setItem(LANG_KEY, next); } catch (err) {}
+    if (copyTimer) { clearTimeout(copyTimer); copyTimer = null; }
+    if (next === 'en') {
+      // Clear a lingering "Copied" label before language strings are restored.
+      textNodes.forEach(function (n) { if (n.key === 'copy') n.el.textContent = n.en; });
+    }
+    applyLang(next);
+  });
+
+  var initial = 'en';
+  try {
+    var stored = localStorage.getItem(LANG_KEY);
+    if (stored === 'tr' || stored === 'en') initial = stored;
+  } catch (err) {}
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    if (qs.get('lang') === 'tr' || qs.get('lang') === 'en') initial = qs.get('lang');
+  } catch (err) {}
+  applyLang(initial);
+})();
+
+</script>
+</body>
+</html>
