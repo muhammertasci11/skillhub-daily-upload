@@ -1,8 +1,15 @@
 {
   "name": "skillhub-daily-upload",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "dependencies": {
-    "gray-matter": "^4.0.0"
-  }
+  "description": "Uploads MCP skills to Gumroad on a daily schedule, ten at a time, with progress committed back to the repository.",
+  "scripts": {
+    "status": "node daily-uploader.js --status",
+    "dry-run": "node daily-uploader.js --dry-run",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
 }
