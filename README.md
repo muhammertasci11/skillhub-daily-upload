@@ -14,7 +14,7 @@
 
 [Website](https://muhammertasci11.github.io/skillhub-daily-upload/) &nbsp;·&nbsp; [Repository](https://github.com/muhammertasci11/skillhub-daily-upload) &nbsp;·&nbsp; [Issues](https://github.com/muhammertasci11/skillhub-daily-upload/issues)
 
-**English** &nbsp;·&nbsp; [Türkçe](README.tr.md)
+**English** &nbsp;·&nbsp; [Türkçe](README.tr.md) &nbsp;·&nbsp; [Deutsch](README.de.md)
 
 </div>
 
@@ -365,6 +365,7 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) fi
 
 - **English** — this file
 - **Türkçe** — [README.tr.md](README.tr.md)
+- **Deutsch** — [README.de.md](README.de.md)
 
 The landing page at [muhammertasci11.github.io/skillhub-daily-upload](https://muhammertasci11.github.io/skillhub-daily-upload/) is bilingual (English / Türkçe) and switches without reloading.
 

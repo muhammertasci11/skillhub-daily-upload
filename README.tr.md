@@ -14,7 +14,7 @@
 
 [Web sitesi](https://muhammertasci11.github.io/skillhub-daily-upload/) &nbsp;·&nbsp; [Depo](https://github.com/muhammertasci11/skillhub-daily-upload) &nbsp;·&nbsp; [Sorunlar](https://github.com/muhammertasci11/skillhub-daily-upload/issues)
 
-[English](README.md) &nbsp;·&nbsp; **Türkçe**
+[English](README.md) &nbsp;·&nbsp; **Türkçe** &nbsp;·&nbsp; [Deutsch](README.de.md)
 
 </div>
 
@@ -366,6 +366,7 @@ Sorunlar ve pull request'ler memnuniyetle karşılanır. Önce [CONTRIBUTING.md]
 
 - **English** — [README.md](README.md)
 - **Türkçe** — bu dosya
+- **Deutsch** — [README.de.md](README.de.md)
 
 [muhammertasci11.github.io/skillhub-daily-upload](https://muhammertasci11.github.io/skillhub-daily-upload/) adresindeki açılış sayfası iki dillidir (İngilizce / Türkçe) ve sayfa yenilenmeden dil değiştirir.
 
